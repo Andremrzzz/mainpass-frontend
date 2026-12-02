@@ -101,8 +101,7 @@ export default function SolicitacoesAcesso({ onNotify, onChanged }) {
                   <span className="ml-auto text-xs text-slate-500">{s.createdAt ? timeAgo(s.createdAt) : ''}</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-500">{s.guest.email}{s.guest.phone ? ` · ${formatPhone(s.guest.phone)}` : ''}</p>
-                <dl className="mt-3 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-3">
-                  <div><dt className="text-xs text-slate-500">Ambiente</dt><dd className="text-slate-200">{s.ambiente || '—'}</dd></div>
+                <dl className="mt-3 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
                   <div><dt className="text-xs text-slate-500">{s.type === 'renovacao' ? 'Início do convite' : 'De'}</dt><dd className="text-slate-200">{s.from ? fmtDateTime(s.from) : '—'}</dd></div>
                   <div><dt className="text-xs text-slate-500">{s.type === 'renovacao' ? 'Pede até' : 'Até'}</dt><dd className="text-slate-200">{s.until ? fmtDateTime(s.until) : '—'}</dd></div>
                 </dl>

@@ -1,0 +1,175 @@
+@keyframes mainpassBlobFloatA {
+  0%, 100% {
+    transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(10%, 6%, 0) scale(1.12) rotate(12deg);
+  }
+  66% {
+    transform: translate3d(-4%, 12%, 0) scale(0.94) rotate(-8deg);
+  }
+}
+
+@keyframes mainpassBlobFloatB {
+  0%, 100% {
+    transform: translate3d(8%, 5%, 0) scale(1.05) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-11%, -8%, 0) scale(1.16) rotate(-15deg);
+  }
+}
+
+@keyframes mainpassBlobFloatC {
+  0%, 100% {
+    transform: translate3d(0%, 8%, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(7%, -10%, 0) scale(1.14);
+  }
+}
+
+@keyframes mainpassQrDance {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scaleX(1) scaleY(1);
+  }
+  15% {
+    transform: translate3d(-10px, -9px, 0) rotate(-6deg) scaleX(0.98) scaleY(1.03);
+  }
+  30% {
+    transform: translate3d(0px, 2px, 0) rotate(0deg) scaleX(1.04) scaleY(0.96);
+  }
+  45% {
+    transform: translate3d(10px, -11px, 0) rotate(6deg) scaleX(0.98) scaleY(1.03);
+  }
+  60% {
+    transform: translate3d(0px, 1px, 0) rotate(0deg) scaleX(1.03) scaleY(0.97);
+  }
+  75% {
+    transform: translate3d(-7px, -7px, 0) rotate(-4deg);
+  }
+  90% {
+    transform: translate3d(7px, -5px, 0) rotate(4deg);
+  }
+}
+
+@keyframes mainpassQrBlink {
+  0%, 44%, 48%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  46%, 94% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes mainpassQrScan {
+  0% {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(144px);
+    opacity: 0;
+  }
+}
+
+@keyframes mainpassShadowSync {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  15%, 45% {
+    transform: scaleX(0.78);
+    opacity: 0.35;
+  }
+  30%, 60% {
+    transform: scaleX(1.08);
+    opacity: 0.65;
+  }
+}
+
+@keyframes mainpassStepLeft {
+  0%, 25%, 100% {
+    transform: translateY(0px);
+  }
+  12% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes mainpassStepRight {
+  0%, 35%, 100% {
+    transform: translateY(0px);
+  }
+  48% {
+    transform: translateY(-4px);
+  }
+}
+
+.fluid-blob-a {
+  animation: mainpassBlobFloatA 13s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fluid-blob-b {
+  animation: mainpassBlobFloatB 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fluid-blob-c {
+  animation: mainpassBlobFloatC 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.qr-dance-wrapper {
+  animation: mainpassQrDance 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.qr-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mainpassQrBlink 4.6s ease-in-out infinite;
+}
+
+.qr-scan-line {
+  animation: mainpassQrScan 3.6s ease-in-out infinite;
+}
+
+.qr-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mainpassShadowSync 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.qr-foot-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mainpassStepLeft 1.6s ease-in-out infinite;
+}
+
+.qr-foot-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mainpassStepRight 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluid-blob-a,
+  .fluid-blob-b,
+  .fluid-blob-c,
+  .qr-dance-wrapper,
+  .qr-eyes,
+  .qr-scan-line,
+  .qr-shadow,
+  .qr-foot-left,
+  .qr-foot-right {
+    animation: none !important;
+  }
+}

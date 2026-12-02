@@ -45,7 +45,9 @@ const toConvite = (c) => ({
 
 export const listMeusConvites = async () => {
   const page = await request('/api/convites?size=50');
-  return (page?.content ?? page ?? []).map(toConvite);
+  // Aceita array direto, Page do Spring ({content}) ou PagedModel ({content, page})
+  const rows = Array.isArray(page) ? page : Array.isArray(page?.content) ? page.content : [];
+  return rows.map(toConvite);
 };
 
 // Campos da API -> campos do formulário

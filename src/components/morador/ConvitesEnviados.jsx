@@ -29,7 +29,7 @@ export default function ConvitesEnviados({ passes, onNew, onSelect }) {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-slate-100">{p.guest.name}</p>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  {p.unit} · até {fmtDateTime(p.validUntil)}
+                  Válido até {fmtDateTime(p.validUntil)}
                 </p>
                 {p.status === 'pendente' && <p className="mt-1 text-xs font-medium text-amber-400">Aguardando aprovação da portaria</p>}
                 {p.status === 'recusado' && p.motivoRecusa && <p className="mt-1 text-xs text-rose-400">Motivo: {p.motivoRecusa}</p>}

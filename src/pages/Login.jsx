@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import mascote from '../assets/mascote.png';
+import DancingQrMascot from '../components/DancingQrMascot';
 import { formatCpf, formatPhone, isValidPhone } from '../utils/masks';
 import {
   authenticate,
@@ -11,6 +12,7 @@ import {
   resolveRole,
   saveSession,
 } from '../auth';
+import '../styles/login-motion.css';
 
 /* -------------------------------------------------------------------------- */
 /*  Validações                                                                */
@@ -41,11 +43,11 @@ const normalizeLogin = (v) => (isCpfLike(v) ? v.replace(/\D/g, '') : v.trim().to
 /*  Estilos reutilizáveis                                                     */
 /* -------------------------------------------------------------------------- */
 const inputClass =
-  'h-11 w-full rounded-lg border bg-brand-900 pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/20 focus:outline-none focus:ring-1';
-const inputOk = 'border-white/10 focus:border-accent focus:ring-accent';
-const inputErr = 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500';
+  'h-11 w-full rounded-xl border bg-[#0E121B] pl-10 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/20 focus:outline-none focus:ring-2';
+const inputOk = 'border-white/10 focus:border-sky-400/60 focus:ring-sky-400/15';
+const inputErr = 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/20';
 const focusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07090E]';
 
 /* -------------------------------------------------------------------------- */
 /*  Campo de formulário                                                       */
@@ -53,7 +55,7 @@ const focusRing =
 function Field({ id, label, icon, error, children }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-200">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-slate-300">
         {label}
       </label>
       <div className="relative">
@@ -211,25 +213,26 @@ export default function Login() {
   if (existingHome) return <Navigate to={existingHome} replace />;
 
   return (
-    <div className="min-h-screen bg-brand-900 font-sans text-slate-400 antialiased selection:bg-accent selection:text-white lg:grid lg:grid-cols-2">
+    <div className="min-h-screen w-full bg-[#07090E] font-sans text-slate-300 antialiased selection:bg-sky-400/30 selection:text-white lg:grid lg:grid-cols-2">
       {/* ----------------------------- Formulário ----------------------------- */}
-      <div className="flex min-h-screen flex-col justify-center px-6 py-10 sm:px-10">
-        <div className="mx-auto w-full max-w-[400px]">
-          {/* Marca */}
-          <div className="mb-10 flex items-center gap-3">
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white">
-              <img
-                src={mascote}
-                alt="Mascote MainPass"
-                className="h-full w-full scale-125 object-cover"
-                draggable="false"
-              />
-            </div>
-            <span className="text-xl font-semibold tracking-tight text-slate-100">MainPass</span>
+      <div className="flex min-h-screen flex-col justify-between bg-[#07090E] px-6 py-8 sm:px-12 lg:px-16 xl:px-24">
+        {/* Marca */}
+        <header className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white shadow-sm">
+            <img
+              src={mascote}
+              alt="Mascote MainPass"
+              className="h-full w-full scale-125 object-cover"
+              draggable="false"
+            />
           </div>
+          <span className="text-lg font-semibold tracking-tight text-white">MainPass</span>
+        </header>
 
+        {/* Conteúdo central */}
+        <div className="my-auto mx-auto w-full max-w-[400px] py-8">
           {/* Título */}
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             {isLogin ? 'Entrar na sua conta' : 'Criar sua conta'}
           </h1>
           <p className="mt-2 text-sm text-slate-400">
@@ -242,7 +245,7 @@ export default function Login() {
           {notice && (
             <div
               role="status"
-              className="mt-6 flex items-start gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-3 text-sm text-emerald-300"
+              className="mt-6 flex items-start gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-3 text-sm text-emerald-300"
             >
               <i className="fas fa-circle-check mt-0.5 text-xs"></i>
               <span>{notice}</span>
@@ -251,7 +254,7 @@ export default function Login() {
           {error && (
             <div
               role="alert"
-              className="mt-6 flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-300"
+              className="mt-6 flex items-start gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-300"
             >
               <i className="fas fa-circle-exclamation mt-0.5 text-xs"></i>
               <span>{error}</span>
@@ -259,7 +262,7 @@ export default function Login() {
           )}
 
           {/* Formulário */}
-          <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
             {!isLogin && (
               <Field id="name" label="Nome completo" icon="fa-user">
                 <input
@@ -352,7 +355,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className={`absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors duration-200 hover:text-slate-200 ${focusRing}`}
+                  className={`absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-slate-100 ${focusRing}`}
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 >
                   <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-[13px]`}></i>
@@ -401,7 +404,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
-                  className={`absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors duration-200 hover:text-slate-200 ${focusRing}`}
+                  className={`absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-slate-100 ${focusRing}`}
                   aria-label={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 >
                   <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'} text-[13px]`}></i>
@@ -412,7 +415,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading || !isFormValid}
-              className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-sm font-medium text-white shadow-card transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+              className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-[#07090E] transition-all duration-200 hover:bg-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
             >
               {loading ? (
                 <>
@@ -428,80 +431,95 @@ export default function Login() {
           </form>
 
           {/* Alternar modo */}
-          <p className="mt-8 text-center text-sm text-slate-400">
+          <p className="mt-7 text-center text-sm text-slate-400">
             {isLogin ? 'Ainda não tem acesso?' : 'Já possui uma conta?'}
             <button
               type="button"
               onClick={toggleMode}
-              className={`ml-1.5 rounded font-medium text-accent-muted transition-colors duration-200 hover:text-indigo-300 ${focusRing}`}
+              className={`ml-1.5 rounded font-semibold text-white transition-colors duration-200 hover:text-sky-300 ${focusRing}`}
             >
               {isLogin ? 'Criar conta' : 'Fazer login'}
             </button>
           </p>
-
-          <p className="mt-10 text-center text-xs text-slate-600">
-            MainPass © {new Date().getFullYear()} — Controle de Acesso
-          </p>
         </div>
+
+        <footer className="text-xs text-slate-500">
+          MainPass © {new Date().getFullYear()} — Controle de Acesso
+        </footer>
       </div>
 
-      {/* ------------------------- Painel institucional ------------------------ */}
-      <div className="relative hidden overflow-hidden border-l border-white/[0.08] bg-brand-800 lg:flex lg:items-center lg:justify-center">
-        {/* Grade sutil (textura, sem brilho) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-            maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 80%)',
-            WebkitMaskImage: 'radial-gradient(ellipse at center, black 35%, transparent 80%)',
-          }}
-        ></div>
+      {/* ---------------- Painel direito — Cores Fluidas + QR Dançante ---------------- */}
+      <aside
+        aria-label="Apresentação visual do controle de acesso"
+        className="relative hidden overflow-hidden border-l border-white/10 bg-[#090D16] p-12 xl:p-16 lg:flex lg:flex-col lg:justify-between"
+      >
+        {/* Camadas de cores fluidas em movimento */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="fluid-blob-a absolute -top-24 -left-16 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-indigo-600/35 via-sky-500/25 to-transparent blur-3xl" />
+          <div className="fluid-blob-b absolute top-1/3 -right-24 h-[460px] w-[460px] rounded-full bg-gradient-to-tl from-emerald-500/25 via-cyan-500/25 to-violet-600/20 blur-3xl" />
+          <div className="fluid-blob-c absolute -bottom-28 left-1/4 h-[380px] w-[380px] rounded-full bg-gradient-to-tr from-fuchsia-600/20 via-indigo-500/25 to-sky-400/20 blur-3xl" />
 
-        <div className="relative z-10 w-full max-w-md px-10">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          {/* Grade sutil */}
+          <div
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px)',
+              backgroundSize: '36px 36px',
+            }}
+          />
+        </div>
+
+        {/* Cabeçalho editorial */}
+        <div className="relative z-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300/80">
             Controle de acesso para condomínios e empresas
           </p>
-          <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-slate-100">
+          <h2 className="mt-3 max-w-md text-2xl xl:text-3xl font-semibold leading-snug tracking-tight text-white">
             Cada entrada autorizada, registrada e rastreável.
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">
+          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate-400">
             Moradores, portaria e convidados em um único sistema, com QR Codes de validade definida e histórico completo.
           </p>
-
-          <ul className="mt-10 space-y-6">
-            {[
-              {
-                icon: 'fa-qrcode',
-                title: 'QR Codes com validade',
-                text: 'Cada acesso tem início e fim definidos, sem chaves ou senhas compartilhadas.',
-              },
-              {
-                icon: 'fa-user-check',
-                title: 'Aprovação pelo morador',
-                text: 'Convites só liberam a entrada depois de confirmados pelo anfitrião.',
-              },
-              {
-                icon: 'fa-clock-rotate-left',
-                title: 'Histórico de acessos',
-                text: 'Consulte quem entrou, quando e por qual portaria.',
-              },
-            ].map((item) => (
-              <li key={item.title} className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-brand-700 text-slate-300">
-                  <i className={`fas ${item.icon} text-sm`}></i>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-slate-100">{item.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-500">{item.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
-      </div>
+
+        {/* Centro: QR Code dançante */}
+        <div className="relative z-10 my-auto flex flex-col items-center justify-center py-6">
+          <DancingQrMascot />
+        </div>
+
+        {/* Base: 3 destaques essenciais */}
+        <div className="relative z-10 grid grid-cols-3 gap-3">
+          {[
+            {
+              icon: 'fa-qrcode',
+              title: 'QR com validade',
+              text: 'Início e fim definidos, sem senhas compartilhadas.',
+            },
+            {
+              icon: 'fa-user-check',
+              title: 'Aprovação rápida',
+              text: 'Confirmados pelo anfitrião antes da liberação.',
+            },
+            {
+              icon: 'fa-clock-rotate-left',
+              title: 'Histórico claro',
+              text: 'Registro de entradas e liberações na portaria.',
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 backdrop-blur-md"
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <i className={`fas ${item.icon} text-[11px] text-sky-300`}></i>
+                <span>{item.title}</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{item.text}</p>
+            </div>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }
