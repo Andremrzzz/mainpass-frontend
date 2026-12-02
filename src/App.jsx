@@ -6,7 +6,7 @@ import UserDashboard from './pages/UserDashboard';
 import Portaria from './pages/Portaria';
 import Convidado from './pages/Convidado';
 import PerfilPage from './pages/PerfilPage';
-import ProtectedRoute from './components/ProtectedRoute';
+import ProtectedRoute from './components/Protectedroute';
 import { ROLES, clearSession, getSession } from './auth';
 
 /**
