@@ -11,6 +11,7 @@ import QrModal from '../components/dashboard/QrModal';
 import ConvidadosOficiais from '../components/dashboard/ConvidadosOficiais';
 import SolicitacoesAcesso from '../components/morador/SolicitacoesAcesso';
 import HistoricoMorador from '../components/morador/HistoricoMorador';
+import ConvitesEnviados from '../components/morador/ConvitesEnviados';
 import ChatConvidados from '../components/morador/ChatConvidados';
 import SuporteMorador from '../components/morador/SuporteMorador';
 import UnitCard from '../components/morador/UnitCard';
@@ -106,7 +107,11 @@ export default function UserDashboard({ userName: initialName }) {
     navigate('/', { replace: true });
   };
 
-  const handleCreated = () => convites.refresh();
+  const handleCreated = (convite) => {
+    // aparece na hora (o backend devolveu o convite) e depois confirma com um GET
+    if (convite) convites.setData((prev) => [convite, ...(prev ?? []).filter((c) => c.id !== convite.id)]);
+    convites.refresh();
+  };
 
   const renderContent = () => {
     switch (activeMenu) {
@@ -115,7 +120,12 @@ export default function UserDashboard({ userName: initialName }) {
       case 'historico':
         return isPorteiro ? <AccessHistory /> : <HistoricoMorador />;
       case 'convidados':
-        return <ConvidadosOficiais onNotify={showToast} />;
+        return (
+          <>
+            <ConvidadosOficiais onNotify={showToast} />
+            <ConvitesEnviados passes={passes} onNew={() => setCreating(true)} onSelect={setSelectedPassId} />
+          </>
+        );
       case 'suporte':
         return <SuporteMorador onNotify={showToast} />;
       case 'chat':
