@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
-import { USE_LOCAL } from '../services/api';
 import { checkHealth } from '../services/portariaService';
 
 /**
- * Status da API: 'local' (dados no navegador), 'checking', 'online' ou 'offline'.
+ * Status da API: 'checking', 'online' ou 'offline'.
  * Verifica a saúde da API periodicamente.
  */
 export default function useApiHealth(intervalMs = 30000) {
-  const [status, setStatus] = useState(USE_LOCAL ? 'local' : 'checking');
+  const [status, setStatus] = useState('checking');
 
   useEffect(() => {
-    if (USE_LOCAL) return undefined;
-
     let cancelled = false;
     const check = async () => {
       try {

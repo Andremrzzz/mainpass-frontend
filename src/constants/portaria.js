@@ -9,11 +9,12 @@ export const PORTARIA_MENU_ITEMS = [
   { key: 'requests', label: 'Solicitações', icon: 'fa-user-check' },
   { key: 'invites', label: 'Convites Ativos', icon: 'fa-ticket' },
   { key: 'support', label: 'Chamados / Suporte', icon: 'fa-headset' },
+  { key: 'profile', label: 'Meu Perfil', icon: 'fa-user' },
 ];
 
 // Rótulo do perfil exibido na sidebar
 export const ROLE_LABELS = {
-  ROLE_PORTEIRO: 'Porteiro',
+  ROLE_PORTEIRO: 'Porteiro / Operador',
   ROLE_ADMIN: 'Administrador / Síndico',
   ROLE_USER: 'Morador',
   ROLE_CONVIDADO: 'Convidado',

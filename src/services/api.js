@@ -1,15 +1,14 @@
 import { clearSession, getSession } from '../auth';
-import { API_URL, USE_LOCAL } from './env';
+import { API_URL } from './env';
 
-export { API_URL, USE_LOCAL };
+export { API_URL };
 
 /* -------------------------------------------------------------------------- */
 /*  Cliente HTTP do MainPass (Spring Boot)                                    */
 /*                                                                            */
 /*  Configuração: defina VITE_API_URL no arquivo .env do frontend, ex.:       */
 /*    VITE_API_URL=http://localhost:8080                                      */
-/*  Sem essa variável o sistema usa o armazenamento LOCAL do navegador         */
-/*  (localStorage, ver services/local/), sem precisar de back-end.            */
+/*  Sem a variável, usa http://localhost:8080. Não há modo local/mock.        */
 /* -------------------------------------------------------------------------- */
 
 export class ApiError extends Error {

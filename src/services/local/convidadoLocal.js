@@ -1,4 +1,4 @@
-import { getSession } from '../../auth';
+import { getLocalAccount, getSession } from '../../auth';
 import { ApiError } from '../api';
 import { read as readPortariaDb } from './localDb';
 import { ambienteNome, decisionOf } from './inviteModel';
@@ -10,7 +10,7 @@ import { ambienteNome, decisionOf } from './inviteModel';
 /*  (`mainpass.convidado.<email>`). Os dados de demonstração são gerados      */
 /*  relativos ao momento do primeiro acesso (há sempre um QR ativo para       */
 /*  testar) e podem ser recriados com resetarDemonstracao().                  */
-/*  O morador responde às mensagens de forma simulada (ver simulateHost).     */
+/*  Sem resposta automática: o chat real só existe no driver HTTP.            */
 /* -------------------------------------------------------------------------- */
 
 const VERSION = 1;
@@ -34,14 +34,15 @@ const createSeed = () => {
   // Conta nova (auto-cadastro): sem anfitrião, QR Codes, entradas nem mensagens de outra pessoa.
   // Os dados de demonstração abaixo pertencem somente à conta de teste fernanda@email.com.
   if (user?.email && String(user.email).toLowerCase() !== DEMO_EMAIL) {
+    const acc = getLocalAccount(user.email);
     return {
       version: VERSION,
       perfil: {
         nome: name,
         email: user.email,
-        telefone: '',
+        telefone: acc?.phone ?? '',
         tipoDocumento: 'CPF',
-        documento: '',
+        documento: String(acc?.cpf ?? '').replace(/\D/g, ''),
         anfitriao: null,
         convite: null,
         preferencias: { somNotificacao: true, avisoVisual: true, ocultarDadosSensiveis: false },
@@ -224,26 +225,11 @@ const setStatus = (key, id, status) => {
   emit(key);
 };
 
-/** Resposta automática do morador (apenas demonstração; o servidor real substitui isto). */
-const simulateHost = (key, text) => {
-  const t = text.toLowerCase();
-  let reply = 'Recebido! Qualquer coisa me avise por aqui.';
-  if (/obrigad/.test(t)) reply = 'Por nada! Fique à vontade.';
-  else if (/estender|horário|horario|mais tempo|renov/.test(t)) reply = 'Vou ver isso e já te aviso.';
-  else if (/chegando|cheguei|portaria/.test(t)) reply = 'Perfeito! Já avisei a portaria, pode subir.';
-
-  setTimeout(() => {
-    update(key, (db) => {
-      db.mensagens.push({ id: uid(), from: 'host', text: reply, ts: Date.now(), status: 'read', lida: false });
-    });
-    emit(key);
-  }, 3500);
-};
-
 export const enviarMensagem = async (text) => {
   const clean = String(text ?? '').trim();
   if (!clean) throw new ApiError(400, 'Digite uma mensagem.');
   const key = storageKey();
+  if (!load(key).perfil.anfitriao) throw new ApiError(409, 'Sem morador cadastrado');
   const message = { id: uid(), from: 'guest', text: clean.slice(0, 500), ts: Date.now(), status: 'sent', lida: true };
   update(key, (db) => {
     db.mensagens.push(message);
@@ -253,6 +239,5 @@ export const enviarMensagem = async (text) => {
   // Entregue e lida pelo morador (simulado)
   setTimeout(() => setStatus(key, message.id, 'delivered'), 600);
   setTimeout(() => setStatus(key, message.id, 'read'), 1800);
-  simulateHost(key, clean);
   return message;
 };

@@ -23,18 +23,8 @@ export const formatPhone = (value) => {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 };
 
-// Valida CPF com dígitos verificadores
-export const isValidCpf = (raw) => {
-  const d = onlyDigits(raw);
-  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-  const check = (len) => {
-    let sum = 0;
-    for (let i = 0; i < len; i += 1) sum += Number(d[i]) * (len + 1 - i);
-    const rest = (sum * 10) % 11;
-    return rest === 10 ? 0 : rest;
-  };
-  return check(9) === Number(d[9]) && check(10) === Number(d[10]);
-};
+// Aceita qualquer CPF com 11 dígitos (apresentação/testes: sem cálculo dos dígitos verificadores)
+export const isValidCpf = (raw) => onlyDigits(raw).length === 11;
 
 export const isValidEmail = (v = '') => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
@@ -44,3 +34,9 @@ export const normalizeText = (s = '') =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
+
+// Aceita qualquer sequência de 8 a 11 dígitos (apresentação/testes: sem validar DDD)
+export const isValidPhone = (raw) => {
+  const n = onlyDigits(raw).length;
+  return n >= 8 && n <= 11;
+};

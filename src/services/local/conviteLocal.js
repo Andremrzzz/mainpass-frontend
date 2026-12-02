@@ -97,7 +97,6 @@ export const createConvite = async (data) => {
     if (!isValidCpf(data.guestCpf || '')) errors.guestCpf = 'Informe um CPF válido.';
     if (!isValidEmail(data.guestEmail || '')) errors.guestEmail = 'Informe um e-mail válido.';
     if (phone && (phone.length < 10 || phone.length > 11)) errors.guestPhone = 'Telefone deve ter 10 ou 11 dígitos.';
-    if (!LOCAL_AMBIENTES.some((a) => a.id === Number(data.ambienteId))) errors.ambienteId = 'Selecione o ambiente.';
     if (!Number.isFinite(validUntil) || validUntil <= now) errors.validUntil = 'A expiração deve estar no futuro.';
     else if (validUntil <= validFrom) errors.validUntil = 'A expiração deve ser posterior ao início.';
     else if (validUntil - validFrom > 30 * 24 * 3600 * 1000) errors.validUntil = 'A validade máxima de um convite é de 30 dias.';
@@ -114,8 +113,8 @@ export const createConvite = async (data) => {
       guestCpf: onlyDigits(data.guestCpf),
       guestEmail: String(data.guestEmail).trim(),
       guestPhone: phone,
-      ambienteId: Number(data.ambienteId),
-      ambienteNome: ambienteNome(data.ambienteId),
+      ambienteId: data.ambienteId ? Number(data.ambienteId) : null,
+      ambienteNome: data.ambienteId ? ambienteNome(data.ambienteId) : '',
       validFrom,
       validUntil,
       usos: 0,

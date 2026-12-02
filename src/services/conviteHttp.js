@@ -69,7 +69,7 @@ export const createConvite = async (data) => {
       cpf: digits(data.guestCpf),
       telefone: digits(data.guestPhone) || null,
     },
-    ambienteId: Number(data.ambienteId),
+    ...(data.ambienteId ? { ambienteId: Number(data.ambienteId) } : {}),
     dataInicio: data.validFrom ? new Date(data.validFrom).toISOString() : null,
     dataFim: new Date(data.validUntil).toISOString(),
     usosMax: Number(data.usosMax) || 1,

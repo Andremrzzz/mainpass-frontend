@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import Header from '../components/dashboard/Header';
@@ -8,6 +8,12 @@ import PassesSection from '../components/dashboard/PassesSection';
 import NewInviteModal from '../components/dashboard/NewInviteModal';
 import { EmptyState, ErrorState, TableSkeleton } from '../components/ui/States';
 import QrModal from '../components/dashboard/QrModal';
+import ConvidadosOficiais from '../components/dashboard/ConvidadosOficiais';
+import SolicitacoesAcesso from '../components/morador/SolicitacoesAcesso';
+import HistoricoMorador from '../components/morador/HistoricoMorador';
+import ChatConvidados from '../components/morador/ChatConvidados';
+import SuporteMorador from '../components/morador/SuporteMorador';
+import UnitCard from '../components/morador/UnitCard';
 import Toast from '../components/dashboard/Toast';
 import Profile from './Profile';
 import AccessHistory from './AccessHistory';
@@ -16,10 +22,12 @@ import useBodyScrollLock from '../hooks/useBodyScrollLock';
 import useNow from '../hooks/useNow';
 import useResource from '../hooks/useResource';
 import useToast from '../hooks/useToast';
+import useSessionSync from '../hooks/useSessionSync';
 import { listMeusConvites } from '../services/conviteService';
+import { countSolicitacoesPendentes } from '../services/moradorService';
 
 import { AVAILABLE_MENUS, menuItemsFor } from '../constants/dashboard';
-import { MOCK_NOTIFICATIONS, MOCK_PROFILE } from '../data/mockData';
+import { getMe } from '../services/meService';
 import { getStatus, toPass } from '../utils/passes';
 import { ROLES, clearSession, getSession } from '../auth';
 import { ROLE_LABELS } from '../constants/portaria';
@@ -36,19 +44,43 @@ export default function UserDashboard({ userName: initialName }) {
   // Papel exibido vem SEMPRE da sessão (Morador, Convidado, Porteiro...), nunca de um texto fixo
   const roleLabel = ROLE_LABELS[session?.role] ?? 'Morador';
 
-  // TODO: substituir os mocks por chamadas à API (GET /usuarios/me, /passes, /notificacoes)
+  // Perfil SEMPRE do usuário real (GET /api/me no MySQL); antes de carregar usa só o que veio no login
   const [profile, setProfile] = useState({
-    ...MOCK_PROFILE,
+    name: initialName || session?.user?.name || '',
+    email: session?.user?.email || '',
+    cpf: '',
+    phone: '',
     role: roleLabel,
-    name: initialName || (isPorteiro && session?.user?.name) || MOCK_PROFILE.name,
-    ...(isPorteiro && session?.user?.email ? { email: session.user.email } : {}),
   });
+  const meRes = useResource(getMe, 'me-profile');
+  useEffect(() => {
+    const d = meRes.data;
+    if (!d) return;
+    setProfile((p) => ({ ...p, name: d.name || p.name, email: d.email || p.email, cpf: d.cpf || '', phone: d.phone || '' }));
+  }, [meRes.data]);
   const [activeMenu, setActiveMenu] = useState('passes');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedPassId, setSelectedPassId] = useState(null);
   const [toast, showToast] = useToast();
   const [creating, setCreating] = useState(false);
   const now = useNow(30000);
+
+  // Perfil e unidade lidos do servidor; se a portaria mudar o perfil, a sessão e a tela acompanham (/convidado <-> /dashboard)
+  const { me } = useSessionSync({ enabled: !isPorteiro });
+  useEffect(() => {
+    if (!me || isPorteiro) return;
+    setProfile((p) => ({
+      ...p,
+      name: me.name || p.name,
+      email: me.email || p.email,
+      cpf: me.cpf || p.cpf,
+      phone: me.phone || p.phone,
+      unit: me.bloco || me.unidade ? `Apartamento ${me.unidade || '—'} · Bloco ${me.bloco || '—'}` : '',
+    }));
+  }, [me, isPorteiro]);
+
+  // Badge de pendências do menu "Solicitações de Acesso"
+  const pending = useResource(isPorteiro ? () => Promise.resolve(0) : countSolicitacoesPendentes, isPorteiro ? 'none-count' : 'req-count', { refreshMs: 15000 });
 
   // Convites do morador (o status muda sozinho quando a portaria aprova/recusa: atualiza a cada 15 s)
   const convites = useResource(isPorteiro ? () => Promise.resolve([]) : listMeusConvites, isPorteiro ? 'none' : 'my-invites', { refreshMs: 15000 });
@@ -81,13 +113,22 @@ export default function UserDashboard({ userName: initialName }) {
       case 'perfil':
         return <Profile user={profile} onSave={(data) => setProfile((prev) => ({ ...prev, ...data }))} />;
       case 'historico':
-        return <AccessHistory />;
+        return isPorteiro ? <AccessHistory /> : <HistoricoMorador />;
+      case 'convidados':
+        return <ConvidadosOficiais onNotify={showToast} />;
+      case 'suporte':
+        return <SuporteMorador onNotify={showToast} />;
+      case 'chat':
+        return <ChatConvidados />;
+      case 'solicitacoes':
+        return <SolicitacoesAcesso onNotify={showToast} onChanged={pending.refresh} />;
       default:
         if (isPorteiro) return <EntryHistory />;
         if (convites.loading) return <TableSkeleton rows={4} />;
         if (convites.error) return <ErrorState error={convites.error} onRetry={convites.reload} />;
         return (
-          <>
+          <div className="space-y-8">
+            <UnitCard me={me} />
             {passes.length === 0 ? (
               <div className="rounded-xl border border-white/[0.08] bg-brand-800">
                 <EmptyState icon="fa-ticket" title="Você ainda não criou convites" text="Crie um convite para um visitante. A portaria aprova e o QR Code é liberado." />
@@ -100,7 +141,7 @@ export default function UserDashboard({ userName: initialName }) {
             ) : (
               <PassesSection passes={passes} now={now} onSelectPass={setSelectedPassId} onRequestAccess={() => setCreating(true)} />
             )}
-          </>
+          </div>
         );
     }
   };
@@ -110,7 +151,7 @@ export default function UserDashboard({ userName: initialName }) {
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        items={menuItemsFor(isPorteiro)}
+        items={menuItemsFor(isPorteiro, { solicitacoes: pending.data ?? 0 })}
         activeMenu={activeMenu}
         onSelect={handleMenuSelect}
         onLogout={handleLogout}
@@ -121,7 +162,7 @@ export default function UserDashboard({ userName: initialName }) {
       <div className="lg:pl-64">
         <Header
           userName={profile.name}
-          notifications={MOCK_NOTIFICATIONS}
+          notifications={[]}
           onOpenMenu={() => setSidebarOpen(true)}
         />
 

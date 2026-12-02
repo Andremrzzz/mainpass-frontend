@@ -50,13 +50,23 @@ export default function ChatTab({ chat, host, now }) {
 
   let lastDay = null;
 
+  // Sem morador vinculado: nada de conversa, atalhos nem campo de envio
+  if (!host) {
+    return (
+      <section className="flex h-[min(40vh,320px)] flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-brand-800 px-5 text-center shadow-card" aria-label="Chat com o morador">
+        <i className="fas fa-comment-slash mb-3 text-2xl text-slate-600" aria-hidden="true"></i>
+        <p className="text-sm font-medium text-slate-300" data-testid="chat-sem-morador">Sem morador cadastrado</p>
+      </section>
+    );
+  }
+
   return (
     <section className="flex h-[min(70vh,640px)] flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-brand-800 shadow-card" aria-label="Chat com o morador">
       <div className="flex items-center gap-3 border-b border-white/[0.08] px-5 py-4">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-slate-200">{getInitials(host?.nome || 'M')}</div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-100">{host?.nome || 'Morador'}</p>
-          <p className="truncate text-xs text-slate-500">Anfitrião · Bloco {host?.bloco}, unidade {host?.unidade}</p>
+          <p className="truncate text-sm font-semibold text-slate-100">{host.nome}</p>
+          <p className="truncate text-xs text-slate-500">Anfitrião · {host.bloco ? `Bloco ${host.bloco}, ` : ''}unidade {host.unidade || '—'}</p>
         </div>
       </div>
 

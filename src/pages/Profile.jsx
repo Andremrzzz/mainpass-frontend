@@ -390,6 +390,7 @@ export default function Profile({ user = DEFAULT_USER, onSave }) {
             <InfoRow label="Telefone / Celular">
               <span className="font-mono">{maskPhone(user.phone)}</span>
             </InfoRow>
+            {user.unit && <InfoRow label="Unidade">{user.unit}</InfoRow>}
             <InfoRow label="Nível de acesso">{user.role}</InfoRow>
           </dl>
         ) : (

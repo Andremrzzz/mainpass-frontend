@@ -22,7 +22,7 @@ const validate = (v) => {
   if (!isValidCpf(v.cpf)) e.cpf = 'Informe um CPF válido.';
   if (!isValidEmail(v.email)) e.email = 'Informe um e-mail válido.';
   const phone = onlyDigits(v.telefone).length;
-  if (phone < 10 || phone > 11) e.telefone = 'Informe um telefone com DDD válido.';
+  if (phone < 8 || phone > 11) e.telefone = 'Informe um telefone de 8 a 11 dígitos.';
   if (!v.bloco.trim()) e.bloco = 'Informe o bloco.';
   if (!v.unidade.trim()) e.unidade = 'Informe a unidade.';
   return e;

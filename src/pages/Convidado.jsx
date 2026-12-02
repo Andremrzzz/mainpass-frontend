@@ -13,8 +13,10 @@ import useGuestChat from '../hooks/useGuestChat';
 import useNow from '../hooks/useNow';
 import useResource from '../hooks/useResource';
 import useToast from '../hooks/useToast';
-import { getConvidado, resetarDemonstracao, updatePreferencias } from '../services/convidadoService';
-import { ARRIVAL_MESSAGE, RENEWAL_MESSAGE } from '../constants/convidado';
+import useSessionSync from '../hooks/useSessionSync';
+import { getConvidado, updatePreferencias } from '../services/convidadoService';
+import { ARRIVAL_MESSAGE } from '../constants/convidado';
+import { solicitarAcesso, solicitarRenovacao } from '../services/convidadoService';
 import { getQrStatus, playBeep } from '../utils/convidado';
 import { clearSession, getSession } from '../auth';
 
@@ -28,6 +30,8 @@ export default function Convidado() {
   const [tab, setTab] = useState('qrcodes');
   const [toast, showToast] = useToast(3500);
   const now = useNow(15000);
+  // Se a portaria promover este convidado a Morador, a sessão muda e a tela vai para /dashboard sozinha
+  useSessionSync();
   const data = useResource(getConvidado, 'guest', { refreshMs: 15000 });
 
   const perfil = data.data?.perfil ?? null;
@@ -68,17 +72,29 @@ export default function Convidado() {
     }
   };
   const handleArrive = () => quickMessage(ARRIVAL_MESSAGE, 'Aviso de chegada enviado ao morador.');
-  const handleRenew = () => quickMessage(RENEWAL_MESSAGE, 'Pedido de mais tempo enviado ao morador.');
+  // Pedido REAL: grava a solicitação no MySQL e cai em "Solicitações de Acesso" do morador
+  const handleRenew = async () => {
+    try {
+      const last = [...(data.data?.qrcodes ?? [])]
+        .filter((q) => q.aprovacao !== 'recusado' && !q.canceladoEm)
+        .sort((a, b) => (b.validUntil ?? 0) - (a.validUntil ?? 0))[0];
+      if (last) {
+        await solicitarRenovacao(last.id, { motivo: 'Preciso de mais tempo.' });
+      } else if (perfil?.anfitriao?.id) {
+        const start = Date.now() + 60000;
+        await solicitarAcesso({ moradorId: perfil.anfitriao.id, dataInicio: start, dataFim: start + 24 * 3600 * 1000, motivo: 'Pedido de acesso.' });
+      } else {
+        throw new Error('Sem morador cadastrado para receber o pedido.');
+      }
+      showToast('Pedido de mais tempo enviado ao morador.');
+    } catch (err) {
+      showToast({ text: err.message || 'Não foi possível enviar o pedido.', type: 'error' });
+    }
+  };
 
   const handlePrefs = async (patch) => {
     const next = await updatePreferencias(patch);
     data.setData((d) => ({ ...d, perfil: { ...d.perfil, preferencias: next } }));
-  };
-
-  const handleReset = async () => {
-    await resetarDemonstracao();
-    await data.reload();
-    showToast('Dados de demonstração restaurados.');
   };
 
   const handleLogout = () => {
@@ -96,7 +112,7 @@ export default function Convidado() {
       case 'chat':
         return <ChatTab chat={chat} host={perfil.anfitriao} now={now} />;
       case 'perfil':
-        return <ProfileTab perfil={perfil} onPrefs={handlePrefs} onLogout={handleLogout} onReset={handleReset} />;
+        return <ProfileTab perfil={perfil} onPrefs={handlePrefs} onLogout={handleLogout} />;
       default:
         return <QrCodesTab qrcodes={qrcodes} now={now} onToast={showToast} onArrive={handleArrive} onRenew={handleRenew} />;
     }

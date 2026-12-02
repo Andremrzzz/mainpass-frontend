@@ -5,7 +5,6 @@ const CONFIG = {
   checking: { label: 'Verificando API', dot: 'bg-slate-500', hint: 'Verificando a conexão com a API' },
   online: { label: 'API online', dot: 'bg-emerald-400', hint: 'Conectado à API' },
   offline: { label: 'API offline', dot: 'bg-rose-400', hint: 'Sem conexão com a API' },
-  local: { label: 'Armazenamento local', dot: 'bg-amber-400', hint: 'Sem API: os dados ficam salvos neste navegador. Defina VITE_API_URL para usar o servidor' },
 };
 
 /** Indicador discreto do estado da API. */

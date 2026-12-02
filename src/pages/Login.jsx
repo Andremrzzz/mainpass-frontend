@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import mascote from '../assets/mascote.png';
+import { formatCpf, formatPhone, isValidPhone } from '../utils/masks';
 import {
   authenticate,
   AuthError,
@@ -29,17 +30,7 @@ const validatePassword = (v) => PASSWORD_RULES.every((r) => r.test(v));
 // Entrada composta só por dígitos e pontuação é tratada como CPF
 const isCpfLike = (v) => /^[\d.\-\s]+$/.test(v.trim());
 
-const isValidCpf = (raw) => {
-  const d = raw.replace(/\D/g, '');
-  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-  const check = (len) => {
-    let sum = 0;
-    for (let i = 0; i < len; i += 1) sum += Number(d[i]) * (len + 1 - i);
-    const rest = (sum * 10) % 11;
-    return rest === 10 ? 0 : rest;
-  };
-  return check(9) === Number(d[9]) && check(10) === Number(d[10]);
-};
+const isValidCpf = (raw) => raw.replace(/\D/g, '').length === 11; // qualquer CPF de 11 dígitos
 
 const validateLogin = (v) => validateEmail(v) || (isCpfLike(v) && isValidCpf(v));
 
@@ -96,6 +87,10 @@ export default function Login() {
   const [identifier, setIdentifier] = useState(''); // e-mail ou CPF (login) | e-mail (cadastro)
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [cpf, setCpf] = useState(''); // só no cadastro (com máscara na tela, só dígitos no envio)
+  const [phone, setPhone] = useState('');
+  const [cpfTouched, setCpfTouched] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [identifierTouched, setIdentifierTouched] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -107,6 +102,10 @@ export default function Login() {
 
   const resetForm = () => {
     setName('');
+    setCpf('');
+    setPhone('');
+    setCpfTouched(false);
+    setPhoneTouched(false);
     setPassword('');
     setConfirmPassword('');
     setShowPassword(false);
@@ -136,10 +135,17 @@ export default function Login() {
 
   // No login basta identificador válido e senha preenchida;
   // as regras de complexidade valem apenas no cadastro.
+  const cpfOk = isValidCpf(cpf);
+  const phoneOk = isValidPhone(phone);
+  const cpfError = cpfTouched && !cpfOk ? 'Informe um CPF válido.' : '';
+  const phoneError = phoneTouched && !phoneOk ? 'Informe de 8 a 11 dígitos.' : '';
+
   const isFormValid = isLogin
     ? identifierValid && password.length > 0
     : name.trim().length > 0 &&
       identifierValid &&
+      cpfOk &&
+      phoneOk &&
       validatePassword(password) &&
       confirmPassword.length > 0 &&
       passwordsMatch;
@@ -174,7 +180,7 @@ export default function Login() {
         navigate(home, { replace: true });
       } else {
         // A conta nasce sempre como Convidado (o perfil não é enviado nem escolhido aqui)
-        await register({ name, email: identifier, password });
+        await register({ name, email: identifier, cpf, phone, password });
 
         setIsLogin(true);
         setIdentifier('');
@@ -183,15 +189,17 @@ export default function Login() {
       }
     } catch (err) {
       if (err instanceof AuthError && err.code === 'INVALID_CREDENTIALS') {
-        setError('CPF/E-mail ou senha incorretos.');
+        setError(err.message && err.message !== 'INVALID_CREDENTIALS' ? err.message : 'CPF/E-mail ou senha incorretos.');
         setPassword('');
         passwordRef.current?.focus();
       } else if (err instanceof AuthError && err.code === 'EMAIL_IN_USE') {
         setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.');
+      } else if (err instanceof AuthError && err.code === 'CPF_IN_USE') {
+        setError('Este CPF já está cadastrado. Faça login ou procure a administração.');
       } else if (err instanceof AuthError && err.code === 'INVALID_DATA') {
         setError(err.message && err.message !== 'INVALID_DATA' ? err.message : 'Confira os dados informados.');
       } else {
-        setError('Não foi possível concluir a operação. Tente novamente em instantes.');
+        setError(err instanceof AuthError && err.message ? err.message : 'Não foi possível concluir a operação. Tente novamente em instantes.');
       }
     } finally {
       setLoading(false);
@@ -289,6 +297,42 @@ export default function Login() {
                 className={`${inputClass} ${identifierError ? inputErr : inputOk}`}
               />
             </Field>
+
+            {!isLogin && (
+              <>
+                <Field id="cpf" label="CPF" icon="fa-id-card" error={cpfError}>
+                  <input
+                    id="cpf"
+                    type="text"
+                    inputMode="numeric"
+                    value={cpf}
+                    onChange={(e) => setCpf(formatCpf(e.target.value))}
+                    onBlur={() => setCpfTouched(true)}
+                    maxLength={14}
+                    autoComplete="off"
+                    placeholder="000.000.000-00"
+                    aria-invalid={Boolean(cpfError)}
+                    className={`${inputClass} ${cpfError ? inputErr : inputOk}`}
+                  />
+                </Field>
+
+                <Field id="phone" label="Telefone" icon="fa-phone" error={phoneError}>
+                  <input
+                    id="phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(formatPhone(e.target.value))}
+                    onBlur={() => setPhoneTouched(true)}
+                    maxLength={15}
+                    autoComplete="tel"
+                    placeholder="(00) 00000-0000"
+                    aria-invalid={Boolean(phoneError)}
+                    className={`${inputClass} ${phoneError ? inputErr : inputOk}`}
+                  />
+                </Field>
+              </>
+            )}
 
             <div>
               <Field id="password" label="Senha" icon="fa-lock">

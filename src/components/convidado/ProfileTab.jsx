@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { btnDanger, btnSecondary } from '../../constants/ui';
 import { FOCUS_RING } from '../../constants/dashboard';
 import { fmtDate } from '../../utils/format';
-import { formatPhone } from '../../utils/masks';
+import { formatCpf, formatPhone } from '../../utils/masks';
 import { maskDocument, maskEmail, maskPhone } from '../../utils/convidado';
 
 function Section({ title, children }) {
@@ -49,21 +49,11 @@ function Switch({ id, label, description, checked, onChange }) {
 }
 
 /**
- * Aba "Perfil". Props: perfil, onPrefs(patch), onLogout, onReset
+ * Aba "Perfil". Props: perfil, onPrefs(patch), onLogout
  */
-export default function ProfileTab({ perfil, onPrefs, onLogout, onReset }) {
-  const [resetting, setResetting] = useState(false);
+export default function ProfileTab({ perfil, onPrefs, onLogout }) {
   const { preferencias: prefs, anfitriao, convite } = perfil; // anfitriao/convite: nulos até o 1º convite
   const hide = prefs.ocultarDadosSensiveis;
-
-  const handleReset = async () => {
-    setResetting(true);
-    try {
-      await onReset();
-    } finally {
-      setResetting(false);
-    }
-  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -74,7 +64,7 @@ export default function ProfileTab({ perfil, onPrefs, onLogout, onReset }) {
             ['Tipo de conta', 'Convidado'],
             ['E-mail', hide ? maskEmail(perfil.email) : perfil.email],
             ['Telefone', perfil.telefone ? (hide ? maskPhone(perfil.telefone) : formatPhone(perfil.telefone)) : '—'],
-            [perfil.tipoDocumento || 'Documento', perfil.documento ? maskDocument(perfil.tipoDocumento, perfil.documento) : '—', true],
+            [perfil.tipoDocumento || 'CPF', perfil.documento ? (hide ? maskDocument(perfil.tipoDocumento, perfil.documento) : perfil.tipoDocumento === 'CPF' || !perfil.tipoDocumento ? formatCpf(perfil.documento) : perfil.documento) : '—', true],
           ]}
         />
       </Section>
@@ -105,10 +95,6 @@ export default function ProfileTab({ perfil, onPrefs, onLogout, onReset }) {
           <button type="button" onClick={onLogout} className={btnDanger}>
             <i className="fas fa-right-from-bracket text-xs"></i>
             Sair e trocar de conta
-          </button>
-          <button type="button" onClick={handleReset} disabled={resetting} className={btnSecondary}>
-            <i className={`fas fa-rotate-left text-xs ${resetting ? 'fa-spin' : ''}`}></i>
-            Restaurar dados de demonstração
           </button>
         </div>
       </Section>

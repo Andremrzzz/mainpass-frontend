@@ -29,8 +29,8 @@ export const qrProgress = (qr, now = Date.now()) => {
 };
 
 // MP-7F3A-91C2-D4E8 -> MP-••••-••••-D4E8
-export const maskToken = (token = '') => {
-  const parts = token.split('-');
+export const maskToken = (token) => {
+  const parts = String(token ?? '').split('-');
   return parts.map((p, i) => (i === 0 || i === parts.length - 1 ? p : '••••')).join('-');
 };
 

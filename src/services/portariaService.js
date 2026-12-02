@@ -1,17 +1,9 @@
-import { USE_LOCAL } from './api';
 import * as http from './portariaHttp';
-import * as local from './local/portariaLocal';
 
 /* -------------------------------------------------------------------------- */
 /*  Serviço do painel da Portaria (ÚNICO ponto de acesso a dados das telas)   */
 /*                                                                            */
-/*  Dois "drivers" com a mesma interface:                                     */
-/*   - local/portariaLocal.js  -> localStorage (sem VITE_API_URL)             */
-/*   - portariaHttp.js         -> API REST Spring Boot (com VITE_API_URL)     */
-/*                                                                            */
-/*  Para integrar o back-end: crie os endpoints abaixo, ajuste portariaHttp.js */
-/*  se necessário, defina VITE_API_URL e apague a pasta services/local/.      */
-/*  (Ao apagá-la, troque o `driver` abaixo por `http`.)                       */
+/*  Sempre a API REST (portariaHttp.js, MySQL). Sem modo local/mock.           */
 /*                                                                            */
 /*  CONTRATO DA API (JSON, autenticado com Bearer JWT):                       */
 /*                                                                            */
@@ -54,7 +46,7 @@ import * as local from './local/portariaLocal';
 /*  servidor (?page=&size=&q=) em vez de filtrar tudo no navegador.           */
 /* -------------------------------------------------------------------------- */
 
-const driver = USE_LOCAL ? local : http;
+const driver = http; // sempre API real (MySQL); sem modo local/mock
 
 /** Recursos que o driver ativo suporta (as telas escondem o que não existe). */
 export const capabilities = driver.capabilities;

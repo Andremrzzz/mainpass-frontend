@@ -1,11 +1,11 @@
 /* -------------------------------------------------------------------------- */
-/*  MainPass - módulo de autenticação (sessão, roles e login simulado)        */
+/*  MainPass - módulo de autenticação (sessão JWT, roles e login via API)        */
 /*                                                                            */
 /*  ATENÇÃO: o controle de acesso no front-end é apenas experiência de uso.   */
 /*  A autorização real (RBAC) precisa ser aplicada pela API em cada endpoint. */
 /* -------------------------------------------------------------------------- */
 
-import { API_URL, USE_LOCAL } from './services/env';
+import { API_URL } from './services/env';
 
 export const ROLES = {
   USER: 'ROLE_USER',
@@ -154,84 +154,6 @@ export const getSession = () => {
 };
 
 /* -------------------------------------------------------------------------- */
-/*  Login simulado                                                            */
-/*                                                                            */
-/*  Credenciais de teste (apenas desenvolvimento):                            */
-/*   ROLE_PORTEIRO  porteiro@mainpass.com  | CPF 111.444.777-35 | Porteiro@123 */
-/*   ROLE_ADMIN     admin@mainpass.com     | CPF 529.982.247-25 | Admin@1234   */
-/*   ROLE_USER      carlos.lima@email.com  | CPF 390.533.447-05 | Convidado@123*/
-/*   ROLE_CONVIDADO fernanda@email.com     | CPF 168.995.350-09 | Convidado@123*/
-/* -------------------------------------------------------------------------- */
-const MOCK_USERS = [
-  {
-    email: 'porteiro@mainpass.com',
-    cpf: '11144477735',
-    password: 'Porteiro@123',
-    role: ROLES.PORTEIRO,
-    name: 'Roberto Almeida',
-  },
-  {
-    email: 'admin@mainpass.com',
-    cpf: '52998224725',
-    password: 'Admin@1234',
-    role: ROLES.ADMIN,
-    name: 'Helena Duarte',
-  },
-  {
-    email: 'carlos.lima@email.com',
-    cpf: '39053344705',
-    password: 'Convidado@123',
-    role: ROLES.USER,
-    name: 'Carlos Eduardo Lima',
-  },
-  {
-    email: 'fernanda@email.com',
-    cpf: '16899535009',
-    password: 'Convidado@123',
-    role: ROLES.CONVIDADO,
-    name: 'Fernanda Prado',
-  },
-];
-
-// Contas criadas pelo cadastro no modo local (só demonstração: senha em texto puro no navegador)
-const LOCAL_USERS_KEY = 'mainpass.mock.users';
-const readLocalUsers = () => {
-  try {
-    const list = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-};
-
-// Modo local (sem VITE_API_URL): usuários de teste acima.
-const authenticateMock = async (login, password) => {
-  await new Promise((resolve) => setTimeout(resolve, 900));
-
-  // Atenção: comparar senha em texto puro é aceitável só nesta simulação.
-  const found = [...MOCK_USERS, ...readLocalUsers()].find(
-    (u) => (u.email === login || (u.cpf && u.cpf === login)) && u.password === password
-  );
-  if (!found) throw new AuthError('INVALID_CREDENTIALS');
-
-  const now = Math.floor(Date.now() / 1000);
-  const payload = {
-    sub: found.email,
-    name: found.name,
-    role: found.role,
-    iat: now,
-    exp: now + 8 * 60 * 60, // 8 horas
-  };
-  const token = `${encodeSegment({ alg: 'HS256', typ: 'JWT' })}.${encodeSegment(payload)}.mock-signature`;
-
-  return {
-    token,
-    role: found.role,
-    user: { name: found.name, email: found.email },
-  };
-};
-
-/* -------------------------------------------------------------------------- */
 /*  Login real (Spring Boot)                                                  */
 /*                                                                            */
 /*  POST /api/auth/login  ->  { token, tipo, expiraEmSegundos }               */
@@ -241,7 +163,18 @@ const authenticateMock = async (login, password) => {
 /* -------------------------------------------------------------------------- */
 
 // Corpo esperado pelo LoginRequest do back-end. Ajuste aqui se os nomes forem outros.
-const buildLoginPayload = (login, password) => ({ email: login, senha: password });
+// `login` = e-mail OU CPF (com ou sem máscara); `email` é mantido por compatibilidade com DTOs antigos.
+const buildLoginPayload = (login, password) => {
+  const id = String(login ?? '').trim();
+  return { login: id, email: id, senha: password };
+};
+
+// Mensagem real devolvida pelo back-end ({mensagem} | {message} | {error} | {detail})
+const serverMessage = async (res) => {
+  const body = await res.json().catch(() => null);
+  const msg = body?.mensagem ?? body?.message ?? body?.detail ?? body?.error;
+  return typeof msg === 'string' && msg.trim() ? msg : null;
+};
 
 const nameFromEmail = (email) =>
   String(email || '')
@@ -263,8 +196,11 @@ const authenticateApi = async (login, password) => {
     throw new AuthError('SERVER_ERROR', 'Não foi possível conectar à API.');
   }
 
-  if (res.status === 401 || res.status === 403) throw new AuthError('INVALID_CREDENTIALS');
-  if (!res.ok) throw new AuthError('SERVER_ERROR', `Falha no login (HTTP ${res.status}).`);
+  if (!res.ok) {
+    const msg = await serverMessage(res);
+    if (res.status === 401 || res.status === 403) throw new AuthError('INVALID_CREDENTIALS', msg || undefined);
+    throw new AuthError('SERVER_ERROR', msg ? `${msg} (HTTP ${res.status})` : `Falha no login (HTTP ${res.status}).`);
+  }
 
   const data = await res.json().catch(() => null);
   if (!data?.token) throw new AuthError('SERVER_ERROR', 'Resposta de login inválida.');
@@ -282,8 +218,33 @@ const authenticateApi = async (login, password) => {
  * Autentica com e-mail ou CPF (já normalizado: e-mail em minúsculas ou só dígitos).
  * Retorna { token, role, user } ou lança AuthError('INVALID_CREDENTIALS' | 'SERVER_ERROR').
  */
-export const authenticate = (login, password) =>
-  USE_LOCAL ? authenticateMock(login, password) : authenticateApi(login, password);
+export const authenticate = (login, password) => authenticateApi(login, password);
+
+/**
+ * Adota na sessão o perfil que o servidor informa em /api/me (ex.: CONVIDADO promovido a MORADOR).
+ * API real: pede um token novo em POST /api/auth/refresh (o antigo carrega o perfil do login).
+ * Retorna a nova role (ou null se não conseguiu).
+ */
+export const adoptRole = async (role) => {
+  const session = getSession();
+  if (!session || !role) return null;
+
+  let token;
+  try {
+    const res = await fetch(`${API_URL}/api/auth/refresh`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.token}`, Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    token = (await res.json().catch(() => null))?.token;
+  } catch {
+    return null;
+  }
+  if (!token) return null;
+
+  const newRole = extractRole(decodeJwt(token)) ?? role;
+  return saveSession({ token, role: newRole, user: session.user }) ? newRole : null;
+};
 
 /* -------------------------------------------------------------------------- */
 /*  Cadastro (auto-cadastro)                                                  */
@@ -292,35 +253,31 @@ export const authenticate = (login, password) =>
 /*  perfil (não existe esse parâmetro) e o back-end também fixa CONVIDADO.    */
 /*  Conta de Morador só é criada pelo porteiro (Gestão de Moradores).         */
 /*                                                                            */
-/*  POST /api/auth/cadastro  { nome, email, senha }  ->  201 { id, nome,      */
-/*  email, perfil: "CONVIDADO" }   |  409 EMAIL_EM_USO  |  400 validação      */
+/*  POST /api/auth/cadastro  { nome, email, senha, cpf, telefone }  ->  201   */
+/*  { id, nome, email, perfil: "CONVIDADO" } | 409 EMAIL_EM_USO/CPF_EM_USO   */
+/*  | 400 validação (CPF com 11 dígitos, telefone DDD + 8/9 díg.)  */
 /* -------------------------------------------------------------------------- */
-const registerMock = async ({ name, email, password }) => {
-  await new Promise((resolve) => setTimeout(resolve, 900));
-  const mail = String(email).trim().toLowerCase();
-  const users = readLocalUsers();
-  if ([...MOCK_USERS, ...users].some((u) => u.email === mail)) throw new AuthError('EMAIL_IN_USE');
-  users.push({ email: mail, cpf: '', password, role: ROLES.CONVIDADO, name: String(name).trim() });
-  try {
-    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
-  } catch {
-    throw new AuthError('SERVER_ERROR', 'Não foi possível salvar o cadastro neste navegador.');
-  }
-  return { name: String(name).trim(), email: mail, role: ROLES.CONVIDADO };
-};
-
-const registerApi = async ({ name, email, password }) => {
+const registerApi = async ({ name, email, cpf, phone, password }) => {
   let res;
   try {
     res = await fetch(`${API_URL}/api/auth/cadastro`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ nome: String(name).trim(), email: String(email).trim().toLowerCase(), senha: password }),
+      body: JSON.stringify({
+        nome: String(name).trim(),
+        email: String(email).trim().toLowerCase(),
+        senha: password,
+        cpf: String(cpf ?? '').replace(/\D/g, ''),
+        telefone: String(phone ?? '').replace(/\D/g, ''),
+      }),
     });
   } catch {
     throw new AuthError('SERVER_ERROR', 'Não foi possível conectar à API.');
   }
-  if (res.status === 409) throw new AuthError('EMAIL_IN_USE');
+  if (res.status === 409) {
+    const body = await res.json().catch(() => null);
+    throw new AuthError(body?.codigo === 'CPF_EM_USO' ? 'CPF_IN_USE' : 'EMAIL_IN_USE', body?.mensagem);
+  }
   if (res.status === 400) {
     const body = await res.json().catch(() => null);
     throw new AuthError('INVALID_DATA', body?.mensagem);
@@ -329,5 +286,4 @@ const registerApi = async ({ name, email, password }) => {
   return res.json().catch(() => ({}));
 };
 
-export const register = ({ name, email, password }) =>
-  USE_LOCAL ? registerMock({ name, email, password }) : registerApi({ name, email, password });
+export const register = ({ name, email, cpf, phone, password }) => registerApi({ name, email, cpf, phone, password });

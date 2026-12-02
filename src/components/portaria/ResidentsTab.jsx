@@ -5,12 +5,13 @@ import SearchInput from '../ui/SearchInput';
 import Pagination, { paginate } from '../ui/Pagination';
 import { EmptyState, ErrorState, TableSkeleton } from '../ui/States';
 import ResidentFormModal from './ResidentFormModal';
+import PromoverConvidadoModal from './PromoverConvidadoModal';
 import ResidentDetailsModal from './ResidentDetailsModal';
 import useResource from '../../hooks/useResource';
 import { listMoradores } from '../../services/portariaService';
 import { FOCUS_RING } from '../../constants/dashboard';
 import { PAGE_SIZE, RESIDENT_STATUS, RESIDENT_TABS } from '../../constants/portaria';
-import { btnIcon, btnPrimary } from '../../constants/ui';
+import { btnIcon, btnPrimary, btnSecondary } from '../../constants/ui';
 import { maskCpf } from '../../utils/format';
 import { formatPhone, normalizeText, onlyDigits } from '../../utils/masks';
 import { formatUnit } from '../../utils/residents';
@@ -61,6 +62,7 @@ export default function ResidentsTab({ onToast }) {
   const { rows, page: currentPage } = paginate(filtered, page, PAGE_SIZE);
   const hasFilters = query.trim() !== '' || statusFilter !== 'todos';
 
+  const [promoting, setPromoting] = useState(false);
   const closeModal = () => setModal(null);
 
   // Após criar/editar: fecha o formulário, atualiza a lista em segundo plano e avisa
@@ -96,10 +98,16 @@ export default function ResidentsTab({ onToast }) {
         title="Gestão de moradores"
         description="Cadastre, consulte e atualize os moradores do condomínio."
         action={
-          <button type="button" onClick={() => openForm(null)} className={btnPrimary}>
-            <i className="fas fa-plus text-xs"></i>
-            Novo morador
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setPromoting(true)} className={btnSecondary} data-testid="abrir-promover">
+              <i className="fas fa-user-check text-xs"></i>
+              Promover convidado
+            </button>
+            <button type="button" onClick={() => openForm(null)} className={btnPrimary}>
+              <i className="fas fa-plus text-xs"></i>
+              Novo morador
+            </button>
+          </div>
         }
       />
 
@@ -246,6 +254,16 @@ export default function ResidentsTab({ onToast }) {
       )}
       {modal?.mode === 'form' && (
         <ResidentFormModal resident={modal.resident} onClose={closeModal} onSaved={handleSaved} />
+      )}
+      {promoting && (
+        <PromoverConvidadoModal
+          onClose={() => setPromoting(false)}
+          onPromoted={(u) => {
+            setPromoting(false);
+            residents.refresh();
+            onToast(`${u.name} agora é morador (Bloco ${u.bloco}, apto ${u.unidade}).`);
+          }}
+        />
       )}
     </div>
   );

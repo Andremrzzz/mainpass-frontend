@@ -271,9 +271,21 @@ const toConvite = (q) => {
   };
 };
 
+// GET /api/portaria/convites/ativos (OPERADOR/ADMIN): convites vigentes de todos os moradores, direto do MySQL
+const toConviteAtivo = (c) => ({
+  id: c.id,
+  code: null, // o token nunca é devolvido depois da geração
+  guestName: c.convidadoNome ?? '—',
+  guestCpf: digits(c.convidadoCpf),
+  unit: unitOf({ bloco: c.moradorBloco, unidade: c.moradorUnidade }) ?? '—',
+  host: c.moradorNome ?? '—',
+  validFrom: toMs(c.dataInicio) ?? 0,
+  validUntil: toMs(c.dataFim) ?? 0,
+});
+
 export const listConvitesAtivos = async () => {
-  const page = await request(`/api/qrcodes?status=ATIVO&size=${PAGE_ALL}&sort=expiraEm,asc`);
-  return unwrapList(page).map(toConvite);
+  const list = await request('/api/portaria/convites/ativos');
+  return (Array.isArray(list) ? list : []).map(toConviteAtivo);
 };
 
 export const createConvite = async () => {

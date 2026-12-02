@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import UserDashboard from './pages/UserDashboard';
 import Portaria from './pages/Portaria';
 import Convidado from './pages/Convidado';
+import PerfilPage from './pages/PerfilPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import { ROLES, clearSession, getSession } from './auth';
 
@@ -75,7 +76,7 @@ export default function App() {
           <Route path="/" element={<Login />} />
 
           {/* Morador (o convidado tem a própria rota, /convidado) */}
-          <Route element={<ProtectedRoute roles={[ROLES.USER, ROLES.PORTEIRO]} />}>
+          <Route element={<ProtectedRoute roles={[ROLES.USER]} />}>
             <Route path="/dashboard" element={<UserDashboard />} />
           </Route>
 
@@ -100,6 +101,11 @@ export default function App() {
           {/* Convidado */}
           <Route element={<ProtectedRoute roles={[ROLES.CONVIDADO]} />}>
             <Route path="/convidado" element={<Convidado />} />
+          </Route>
+
+          {/* Dados do perfil: qualquer usuário autenticado (GET /api/me) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/perfil" element={<PerfilPage />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

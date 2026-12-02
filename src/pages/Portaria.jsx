@@ -9,6 +9,7 @@ import ResidentsTab from '../components/portaria/ResidentsTab';
 import InvitesTab from '../components/portaria/InvitesTab';
 import RequestsTab from '../components/portaria/RequestsTab';
 import SupportTab from '../components/portaria/SupportTab';
+import PerfilMe from '../components/PerfilMe';
 
 import useBodyScrollLock from '../hooks/useBodyScrollLock';
 import useResource from '../hooks/useResource';
@@ -24,6 +25,7 @@ const VIEWS = {
   requests: RequestsTab,
   invites: InvitesTab,
   support: SupportTab,
+  profile: PerfilMe,
 };
 
 /**
@@ -40,7 +42,7 @@ export default function Portaria() {
   const [toast, showToast] = useToast(3500);
 
   // Fila de aprovação: alimenta o contador do menu e a tela de solicitações (atualiza sozinha)
-  const requests = useResource(listSolicitacoes, 'requests', { refreshMs: 10000 });
+  const requests = useResource(listSolicitacoes, 'requests', { refreshMs: 5000 });
   const pendingCount = (requests.data ?? []).length;
   const menuItems = PORTARIA_MENU_ITEMS.map((i) => (i.key === 'requests' ? { ...i, badge: pendingCount } : i));
 

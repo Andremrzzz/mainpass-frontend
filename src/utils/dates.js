@@ -35,3 +35,10 @@ export const timeAgo = (ts, now = Date.now()) => {
   const days = Math.floor(hours / 24);
   return `há ${days} ${days === 1 ? 'dia' : 'dias'}`;
 };
+
+// <input type="datetime-local"> <-> timestamp (ms)
+export const toLocalInput = (ms) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+export const fromLocalInput = (v) => (v ? new Date(v).getTime() : NaN);

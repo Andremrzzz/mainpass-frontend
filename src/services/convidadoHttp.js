@@ -1,49 +1,122 @@
-import { ApiError } from './api';
+import { request } from './api';
 
 /* -------------------------------------------------------------------------- */
-/*  Driver HTTP do Convidado (AINDA NÃO IMPLEMENTADO NO BACK-END)             */
-/*                                                                            */
-/*  Cada função abaixo indica o endpoint que o back-end precisa expor. Quando */
-/*  existirem, troque o `throw` por `request(...)` (de ./api, que já anexa o  */
-/*  Bearer JWT e trata 401) e converta a resposta para a forma que o driver   */
-/*  local devolve. Formas esperadas pelas telas:                              */
-/*                                                                            */
-/*  getConvidado() -> { perfil, qrcodes, entradas }                           */
-/*    perfil   { nome, email, telefone, tipoDocumento, documento,             */
-/*               anfitriao{nome,bloco,unidade,telefone},                      */
-/*               convite{inicio,fim,motivo}, preferencias{...} }              */
-/*    qrcodes  [{ id, token, ambiente, local, validFrom, validUntil (ms),     */
-/*                usos, usosMax, canceladoEm? }]                              */
-/*    entradas [{ id, timestamp (ms), ambiente, status                        */
-/*                ('autorizada'|'negada'|'expirada'), motivo, codigo }]       */
-/*                                                                            */
-/*  Mapeamento sugerido para o back-end atual (br.mainpass.acesso):           */
-/*    qrcodes  <- GET /api/qrcodes/meus   (QR Codes do usuário logado; o      */
-/*               token só existe na geração, então o back precisa devolvê-lo  */
-/*               enquanto o QR estiver ativo ou guardar o payload para        */
-/*               reexibição)                                                  */
-/*    entradas <- GET /api/acessos/meus   (RegistroAcesso do usuário;         */
-/*               PERMITIDO->autorizada, RECUSADO+motivo EXPIRADO->expirada,   */
-/*               demais recusas->negada). Datas ISO -> Date.parse().          */
-/*    perfil   <- GET /api/usuarios/me    (+ anfitrião/convite: ainda sem     */
-/*               modelo no back-end; ver "convite de convidado")              */
-/*    preferências -> PUT /api/usuarios/me/preferencias (ou só localStorage)  */
-/*                                                                            */
-/*  Chat (não existe no back-end; escolha entre polling e WebSocket/SSE):     */
-/*    GET  /api/convidado/mensagens          -> [mensagem]                    */
-/*    POST /api/convidado/mensagens {texto}  -> mensagem                      */
-/*    PUT  /api/convidado/mensagens/lidas    -> 204                           */
-/*    subscribeMensagens: polling a cada ~5 s ou /ws, devolvendo a lista      */
-/*    mensagem = { id, from ('host'|'guest'), text, ts (ms),                  */
-/*                 status ('sent'|'delivered'|'read'), lida }                 */
+/*  Driver HTTP do Convidado (API real, dados do MySQL)                       */
+/*    GET  /api/convidado/perfil | /qrcodes | /entradas                       */
+/*    GET/POST /api/convidado/mensagens, PUT /api/convidado/mensagens/lidas   */
+/*  Chat: só existe com morador vinculado (vínculo oficial ou convite ativo). */
+/*  Sem morador, a lista vem vazia e o envio retorna 409 SEM_MORADOR.         */
 /* -------------------------------------------------------------------------- */
 
-const notReady = (what) => () => Promise.reject(new ApiError(501, `${what} ainda não está disponível na API.`));
+const POLL_MS = 5000;
+const PREFS_KEY = 'mainpass.convidado.prefs';
+const DEFAULT_PREFS = { somNotificacao: true, avisoVisual: true, ocultarDadosSensiveis: false };
 
-export const getConvidado = notReady('Os dados do convidado');
-export const updatePreferencias = notReady('As preferências');
-export const resetarDemonstracao = notReady('A restauração de demonstração');
-export const listMensagens = notReady('O chat');
-export const enviarMensagem = notReady('O chat');
-export const marcarMensagensLidas = notReady('O chat');
-export const subscribeMensagens = () => () => {};
+const readPrefs = () => {
+  try {
+    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+};
+
+const ms = (iso) => (iso ? new Date(iso).getTime() : null);
+
+const toQr = (c) => ({
+  id: String(c.conviteId),
+  token: c.token ?? '',
+  ambiente: c.ambienteNome || 'Todos os ambientes', // convite sem ambiente vale em qualquer um
+  local: '',
+  validFrom: ms(c.dataInicio),
+  validUntil: ms(c.dataFim),
+  usos: c.usos ?? 0,
+  usosMax: c.usosMax ?? 1,
+  aprovacao: c.status === 'PENDENTE_APROVACAO' ? 'pendente' : c.status === 'RECUSADO' ? 'recusado' : undefined,
+  canceladoEm: c.status === 'CANCELADO' ? Date.now() : undefined,
+});
+
+const toEntrada = (e) => {
+  const ok = e.resultado === 'AUTORIZADO';
+  const expirada = !ok && /EXPIR/i.test(e.motivoRecusa || '');
+  return {
+    id: String(e.id),
+    timestamp: ms(e.dataHora),
+    ambiente: e.ambienteNome || 'Portaria',
+    status: ok ? 'autorizada' : expirada ? 'expirada' : 'negada',
+    motivo: ok ? '' : String(e.motivoRecusa || '').replace(/_/g, ' ').toLowerCase(),
+    codigo: '',
+  };
+};
+
+export const getConvidado = async () => {
+  const [p, qrs, entradas] = await Promise.all([
+    request('/api/convidado/perfil'),
+    request('/api/convidado/qrcodes'),
+    request('/api/convidado/entradas'),
+  ]);
+  const list = (d) => (Array.isArray(d) ? d : d?.content ?? []);
+  return {
+    perfil: {
+      nome: p.nome,
+      email: p.email,
+      telefone: p.telefone || '',
+      tipoDocumento: p.tipoDocumento || 'CPF',
+      documento: p.documento || '',
+      anfitriao: p.anfitriao || null,
+      convite: p.convite ? { motivo: p.convite.observacao, inicio: ms(p.convite.inicio), fim: ms(p.convite.fim) } : null,
+      preferencias: readPrefs(),
+    },
+    qrcodes: list(qrs).map(toQr),
+    entradas: list(entradas).map(toEntrada),
+  };
+};
+
+export const updatePreferencias = async (patch) => {
+  const next = { ...readPrefs(), ...patch };
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  } catch {
+    /* sem storage: vale só nesta sessão */
+  }
+  return next;
+};
+
+const toMsg = (m) => ({ id: m.id, from: m.from, text: m.text, ts: ms(m.ts), status: m.lida ? 'read' : 'delivered', lida: m.from === 'guest' ? true : !!m.lida });
+
+export const listMensagens = async () => {
+  const d = await request('/api/convidado/mensagens');
+  return (Array.isArray(d) ? d : []).map(toMsg);
+};
+
+export const enviarMensagem = async (text) =>
+  toMsg(await request('/api/convidado/mensagens', { method: 'POST', body: { texto: text } }));
+
+export const marcarMensagensLidas = () => request('/api/convidado/mensagens/lidas', { method: 'PUT' }).catch(() => {});
+
+export const subscribeMensagens = (cb) => {
+  const timer = setInterval(() => {
+    listMensagens().then(cb, () => {});
+  }, POLL_MS);
+  return () => clearInterval(timer);
+};
+
+/* --------------------------- Pedidos ao morador --------------------------- */
+// Renovação de um convite existente: POST /api/convidado/convites/{id}/solicitar-renovacao
+// (grava a solicitação no MySQL, na fila "Solicitações de Acesso" do morador responsável)
+export const solicitarRenovacao = (conviteId, { motivo, novaDataFim } = {}) =>
+  request(`/api/convidado/convites/${conviteId}/solicitar-renovacao`, {
+    method: 'POST',
+    body: { ...(motivo ? { motivo } : {}), ...(novaDataFim ? { novaDataFim: new Date(novaDataFim).toISOString() } : {}) },
+  });
+
+// Sem convite anterior: novo pedido de acesso ao anfitrião vinculado: POST /api/convidado/solicitacoes
+export const solicitarAcesso = ({ moradorId, dataInicio, dataFim, motivo }) =>
+  request('/api/convidado/solicitacoes', {
+    method: 'POST',
+    body: {
+      moradorId: Number(moradorId),
+      dataInicio: new Date(dataInicio).toISOString(),
+      dataFim: new Date(dataFim).toISOString(),
+      ...(motivo ? { motivo } : {}),
+    },
+  });
