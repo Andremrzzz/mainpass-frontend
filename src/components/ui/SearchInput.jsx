@@ -11,7 +11,7 @@ export default function SearchInput({ value, onChange, placeholder, label = 'Bus
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-10 w-full rounded-lg border border-white/15 bg-brand-900 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+        className="h-10 w-full rounded-lg border border-white/15 bg-brand-900 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
       />
     </div>
   );

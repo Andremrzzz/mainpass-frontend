@@ -23,7 +23,7 @@ function Placeholder({ title, subtitle, icon }) {
   };
 
   const actionClass =
-    'mt-8 inline-flex items-center gap-2 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70';
+    'mt-8 inline-flex items-center gap-2 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70';
 
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
@@ -32,7 +32,7 @@ function Placeholder({ title, subtitle, icon }) {
           <i className={`fas ${icon}`}></i>
         </div>
 
-        <h1 className="mt-5 text-xl font-semibold tracking-tight text-slate-100">{title}</h1>
+        <h1 className="mt-5 text-xl font-bold tracking-tight text-white">{title}</h1>
         <p className="mt-1.5 text-sm text-slate-400">{subtitle}</p>
 
         {session?.user?.name && (

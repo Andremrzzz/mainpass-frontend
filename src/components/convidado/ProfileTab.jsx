@@ -8,7 +8,7 @@ import { maskDocument, maskEmail, maskPhone } from '../../utils/convidado';
 function Section({ title, children }) {
   return (
     <section className="rounded-xl border border-white/[0.08] bg-brand-800 p-5 shadow-card sm:p-6">
-      <h2 className="text-base font-semibold text-slate-100">{title}</h2>
+      <h2 className="text-base font-bold text-white">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );

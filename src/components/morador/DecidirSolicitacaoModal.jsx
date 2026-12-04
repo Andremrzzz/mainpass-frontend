@@ -31,7 +31,6 @@ export default function DecidirSolicitacaoModal({ request, mode, onClose, onDone
         mode === 'recusar'
           ? await recusarSolicitacao(request.id, motivo)
           : await aprovarSolicitacao(request.id, {
-              ambienteId: null,
               validFrom: !isRenewal && validFrom ? fromLocalInput(validFrom) : null,
               validUntil: validUntil ? fromLocalInput(validUntil) : null,
               usosMax: isRenewal ? null : Number(usosMax),

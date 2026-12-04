@@ -44,12 +44,12 @@ export default function SuporteMorador({ onNotify }) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Chamados / Suporte</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Chamados / Suporte</h1>
         <p className="mt-1.5 text-sm text-slate-400">Abra um pedido de suporte para a portaria e acompanhe o andamento.</p>
       </div>
 
       <form onSubmit={submit} className="space-y-4 rounded-xl border border-white/[0.08] bg-brand-800 p-6 shadow-card" noValidate>
-        <h2 className="text-base font-semibold text-slate-100">Novo chamado</h2>
+        <h2 className="text-base font-bold text-white">Novo chamado</h2>
         <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
           <label className="block text-sm text-slate-300">
             Categoria
@@ -67,13 +67,13 @@ export default function SuporteMorador({ onNotify }) {
           <textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} maxLength={2000} rows={4} className={`${input} mt-1.5`} placeholder="Descreva o que você precisa" disabled={saving} />
         </label>
         {error && <p className="text-sm text-rose-400" role="alert">{error}</p>}
-        <button type="submit" disabled={saving} className="rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-60">
+        <button type="submit" disabled={saving} className="rounded-lg bg-white px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-slate-200 disabled:opacity-60">
           {saving ? 'Enviando...' : 'Enviar chamado'}
         </button>
       </form>
 
       <section className="overflow-hidden rounded-xl border border-white/[0.08] bg-brand-800 shadow-card">
-        <h2 className="border-b border-white/[0.08] px-6 py-4 text-base font-semibold text-slate-100">Meus chamados</h2>
+        <h2 className="border-b border-white/[0.08] px-6 py-4 text-base font-bold text-white">Meus chamados</h2>
         {chamados.loading ? (
           <TableSkeleton rows={3} />
         ) : chamados.error ? (

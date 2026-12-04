@@ -166,7 +166,7 @@ export default function ResidentsTab({ onToast }) {
                     setQuery('');
                     setStatusFilter('todos');
                   }}
-                  className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-indigo-300 ${FOCUS_RING}`}
+                  className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-sky-300 ${FOCUS_RING}`}
                 >
                   Limpar filtros
                 </button>

@@ -26,7 +26,7 @@ export default function ChatConvidados() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Chat com Convidados</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Chat com Convidados</h1>
         <p className="mt-1.5 text-sm text-slate-400">Converse com os convidados vinculados à sua unidade.</p>
       </div>
 
@@ -107,9 +107,9 @@ function Conversa({ guest }) {
         ) : (
           messages.map((m) => (
             <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm sm:max-w-[70%] ${m.mine ? 'rounded-br-md bg-accent text-white' : 'rounded-bl-md border border-white/[0.08] bg-brand-700 text-slate-200'}`} data-mine={m.mine}>
+              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm sm:max-w-[70%] ${m.mine ? 'rounded-br-md bg-accent-deep text-white' : 'rounded-bl-md border border-white/[0.08] bg-brand-700 text-slate-200'}`} data-mine={m.mine}>
                 <p className="whitespace-pre-wrap break-words">{m.text}</p>
-                <p className={`mt-1 text-right text-[11px] ${m.mine ? 'text-indigo-200' : 'text-slate-500'}`}>{m.ts ? fmtDateTime(m.ts) : ''}</p>
+                <p className={`mt-1 text-right text-[11px] ${m.mine ? 'text-sky-100' : 'text-slate-500'}`}>{m.ts ? fmtDateTime(m.ts) : ''}</p>
               </div>
             </div>
           ))
@@ -142,7 +142,7 @@ function Conversa({ guest }) {
             aria-label="Mensagem"
             className="max-h-32 min-h-[2.5rem] flex-1 resize-none rounded-lg border border-white/[0.08] bg-brand-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-accent/70"
           />
-          <button type="submit" disabled={sending || !text.trim()} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50">
+          <button type="submit" disabled={sending || !text.trim()} className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-slate-200 disabled:opacity-50">
             Enviar
           </button>
         </div>

@@ -8,7 +8,7 @@ export default function PerfilPage() {
   const home = getHomeRoute(getSession()?.role) ?? '/';
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <Link to={home} className="mb-6 inline-flex items-center gap-2 text-sm text-accent-muted hover:text-indigo-300">
+      <Link to={home} className="mb-6 inline-flex items-center gap-2 text-sm text-accent-muted hover:text-sky-300">
         <i className="fas fa-arrow-left" aria-hidden="true"></i> Voltar ao painel
       </Link>
       <PerfilMe />

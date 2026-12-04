@@ -1,5 +1,5 @@
 import { ApiError, request } from './api';
-import { AMBIENTE_ID, PERFIL_MORADOR } from './env';
+import { PERFIL_MORADOR } from './env';
 import { startOfToday } from '../utils/dates';
 
 /* -------------------------------------------------------------------------- */
@@ -25,7 +25,7 @@ const PAGE_ALL = 1000; // enquanto as telas filtram no navegador (Pageable máx.
 
 /** O que este driver suporta; as telas escondem o que não existe. */
 export const capabilities = {
-  // O back-end gera QR Codes só para o usuário logado (POST /api/qrcodes { ambienteId }),
+  // O back-end gera QR Codes só para o usuário logado (POST /api/qrcodes),
   // sem convidado/validade informados pela portaria.
   criarConvite: false,
   // Fila de aprovação de convites (GET/POST /api/portaria/convites/...)
@@ -67,7 +67,6 @@ const MOTIVOS = {
   CANCELADO: 'Convite cancelado',
   JA_UTILIZADO: 'Convite já utilizado',
   AINDA_NAO_VALIDO: 'Fora do horário permitido',
-  AMBIENTE_NAO_AUTORIZADO: 'Ambiente não autorizado para este convite',
 };
 
 const humanize = (value) => {
@@ -82,11 +81,6 @@ const unitOf = (source) => {
   const bloco = pick(source, 'bloco');
   const unidade = pick(source, 'unidade');
   return unidade && bloco ? `${unidade} · Bloco ${bloco}` : null;
-};
-
-const ambienteName = (source) => {
-  const a = source?.ambiente;
-  return pick(source, 'ambienteNome') ?? (typeof a === 'object' ? a?.nome : a);
 };
 
 /* --------------------------------- Saúde ---------------------------------- */
@@ -114,7 +108,7 @@ const toAcesso = (r) => {
     personName,
     personType: 'morador',
     document: digits(pick(r, 'usuarioCpf', 'cpf') ?? usuario.cpf),
-    unit: unitOf(r) ?? unitOf(usuario) ?? ambienteName(r) ?? '—',
+    unit: unitOf(r) ?? unitOf(usuario) ?? '—',
     host: personName,
     direction: direction === 'saida' || direction === 'saída' ? 'saida' : 'entrada',
     status: toAccessStatus(pick(r, 'resultado', 'status'), motivo),
@@ -143,15 +137,12 @@ const toValidacao = (r) => {
 // Erros de negócio em que o back-end recusa o QR com 4xx viram "acesso negado" (não falha de sistema)
 const DENIAL_STATUS = [400, 404, 409, 410, 422];
 
-/** O back-end não recebe sentido (entrada/saída): valida token + ambiente da portaria. */
+/** O back-end não recebe sentido (entrada/saída): valida somente o token. */
 export const validarConvite = async ({ code }) => {
-  if (!AMBIENTE_ID) {
-    throw new ApiError(400, 'Ambiente da portaria não configurado. Defina VITE_AMBIENTE_ID no .env.');
-  }
   try {
     const response = await request('/api/acessos/validar', {
       method: 'POST',
-      body: { token: String(code ?? '').trim(), ambienteId: AMBIENTE_ID },
+      body: { token: String(code ?? '').trim() },
     });
     return toValidacao(response);
   } catch (err) {
@@ -218,7 +209,6 @@ const toConvidado = (c) => ({
   cpf: digits(c.convidadoCpf),
   validade: toMs(c.dataFim),
   status: toGuestStatus(c),
-  ambiente: c.ambienteNome ?? '',
   usos: c.usos,
   usosMax: c.usosMax,
 });
@@ -247,9 +237,9 @@ export const updateMorador = async (id, data) =>
   toMorador(await request(`${USERS}/${id}`, { method: 'PUT', body: toUserPayload(data) }));
 
 /* --------------------------------- Convites ------------------------------- */
-// QrCode do back-end = credencial de um usuário para um ambiente.
+// QrCode do back-end = credencial de um usuário.
 // ENDPOINT A CRIAR (ADMIN/OPERADOR): GET /api/qrcodes?status=ATIVO -> Page de
-//   { id, ambienteId, ambienteNome, status, criadoEm, expiraEm,
+//   { id, status, criadoEm, expiraEm,
 //     usuarioId, usuarioNome, usuarioCpf, usuarioBloco, usuarioUnidade }
 // O token nunca é devolvido depois da geração, então `code` é nulo.
 const toConvite = (q) => {
@@ -257,7 +247,6 @@ const toConvite = (q) => {
   const unit =
     unitOf({ bloco: pick(q, 'usuarioBloco'), unidade: pick(q, 'usuarioUnidade') }) ??
     unitOf(q.usuario ?? {}) ??
-    ambienteName(q) ??
     '—';
   return {
     id: q.id,
@@ -311,7 +300,6 @@ const toSolicitacao = (s) => ({
   guestPhone: digits(s.convidado?.telefone),
   host: s.morador?.nome ?? '—',
   unit: unitOf({ bloco: s.morador?.bloco, unidade: s.morador?.unidade }) ?? '—',
-  ambiente: s.ambienteNome ?? '',
   validFrom: toMs(s.dataInicio) ?? 0,
   validUntil: toMs(s.dataFim) ?? 0,
   usosMax: s.usosMax ?? 1,
@@ -365,7 +353,7 @@ const totalOf = (path) =>
 export const getResumo = async () => {
   const hoje = encodeURIComponent(new Date(startOfToday()).toISOString());
   const [acessosHoje, moradores, chamadosAbertos] = await Promise.all([
-    totalOf(`/api/acessos?resultado=PERMITIDO&de=${hoje}&size=1`),
+    totalOf(`/api/acessos?resultado=AUTORIZADO&de=${hoje}&size=1`),
     request(`${PORTARIA_MORADORES}?size=1`).then((p) => p.totalElements ?? null).catch(() => null),
     totalOf('/api/chamados?status=ABERTO&size=1'),
   ]);

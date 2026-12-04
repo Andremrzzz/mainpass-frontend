@@ -53,7 +53,7 @@ export default function QrCodesTab({ qrcodes, now, onToast, onArrive, onRenew })
 
       <section aria-label="Lista de QR Codes">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-base font-semibold text-slate-100">Meus QR Codes</h2>
+          <h2 className="text-base font-bold text-white">Meus QR Codes</h2>
           <div role="group" aria-label="Filtrar por status" className="flex flex-wrap gap-1.5">
             {QR_FILTERS.map((f) => {
               const selected = filter === f.key;

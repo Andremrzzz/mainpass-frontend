@@ -13,7 +13,7 @@ export default function HistoricoMorador() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Histórico de acessos</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Histórico de acessos</h1>
         <p className="mt-1.5 text-sm text-slate-400">Suas entradas e as dos convidados vinculados à sua unidade.</p>
       </div>
       <section className="overflow-hidden rounded-xl border border-white/[0.08] bg-brand-800 shadow-card">

@@ -10,7 +10,7 @@ export default function Select({ id, value, onChange, options, label, variant = 
   const style =
     variant === 'field'
       ? `${inputBase} ${invalid ? inputErr : inputOk} appearance-none pr-9`
-      : 'h-10 w-full appearance-none rounded-lg border border-white/15 bg-brand-900 pl-3 pr-9 text-sm text-slate-100 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent';
+      : 'h-10 w-full appearance-none rounded-lg border border-white/15 bg-brand-900 pl-3 pr-9 text-sm text-slate-100 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40';
 
   return (
     <div className={`relative ${className}`}>

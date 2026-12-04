@@ -39,13 +39,13 @@ export default function EntriesTab({ entradas, qrcodes, now }) {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         <Summary icon="fa-door-open" label="Total de entradas" value={authorized.length} note={`${sorted.length} tentativa${sorted.length === 1 ? '' : 's'} registrada${sorted.length === 1 ? '' : 's'}`} testId="sum-total" />
-        <Summary icon="fa-clock-rotate-left" label="Última entrada" value={last ? fmtShort(last.timestamp) : '—'} note={last ? `${timeAgo(last.timestamp, now)} · ${last.ambiente}` : 'Nenhuma entrada ainda'} testId="sum-last" />
+        <Summary icon="fa-clock-rotate-left" label="Última entrada" value={last ? fmtShort(last.timestamp) : '—'} note={last ? `${timeAgo(last.timestamp, now)}` : 'Nenhuma entrada ainda'} testId="sum-last" />
         <Summary icon="fa-ticket" label="Próximos acessos" value={released} note={released === 1 ? 'QR Code liberado' : 'QR Codes liberados'} testId="sum-next" />
       </div>
 
       <section className="overflow-hidden rounded-xl border border-white/[0.08] bg-brand-800 shadow-card" aria-label="Histórico de acessos">
         <div className="flex flex-col gap-3 border-b border-white/[0.08] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <h2 className="text-base font-semibold text-slate-100">Histórico de acessos</h2>
+          <h2 className="text-base font-bold text-white">Histórico de acessos</h2>
           <div role="group" aria-label="Filtrar por status" className="flex flex-wrap gap-1.5">
             {ENTRY_FILTERS.map((f) => (
               <button
@@ -80,7 +80,7 @@ export default function EntriesTab({ entradas, qrcodes, now }) {
                     <span className="text-sm text-slate-200">{fmtDate(e.timestamp)}</span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-100">{e.ambiente}</p>
+                    <p className="text-sm font-medium text-slate-100">Entrada na portaria</p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {e.motivo || 'Acesso liberado pela portaria'} · <span className="font-mono">{maskToken(e.codigo)}</span>
                     </p>

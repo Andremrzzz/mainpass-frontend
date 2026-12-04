@@ -20,16 +20,19 @@ export default {
       colors: {
         // Camadas de superfície (do fundo da página até elementos elevados)
         brand: {
-          900: '#090D16', // fundo da aplicação
-          800: '#0F1420', // cards, sidebar, modais
-          700: '#151B2B', // hover / elementos elevados
-          600: '#1E2638', // divisores fortes, avatares
+          900: '#080B0E', // fundo da aplicação
+          800: '#12171E', // cards, painéis, inputs, modais
+          700: '#171D26', // hover / elementos elevados
+          600: '#1F2933', // bordas fortes, divisores, avatares
         },
-        // Acento único: usado só em ação primária e destaques essenciais
+        // Texto sobre o botão primário branco
+        ink: '#080B0E',
+        // Acento ciano: foco e destaques. O CTA primário é branco (bg-white text-ink)
         accent: {
-          DEFAULT: '#4F46E5',
-          hover: '#4338CA',
-          muted: '#818CF8', // links e ícones ativos sobre fundo escuro
+          DEFAULT: '#0EA5E9', // foco, links e destaques discretos
+          hover: '#0284C7',
+          muted: '#38BDF8', // links e ícones ativos sobre fundo escuro
+          deep: '#1D6FA5', // balões de chat e selos com texto branco
         },
       },
       boxShadow: {

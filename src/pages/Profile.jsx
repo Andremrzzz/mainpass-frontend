@@ -1,17 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
-/*  Dados padrão (usados apenas se o componente for renderizado sem props)    */
-/* -------------------------------------------------------------------------- */
-const DEFAULT_USER = {
-  name: 'Carlos Eduardo Lima',
-  email: 'carlos.lima@email.com',
-  cpf: '12345678901',
-  phone: '11987654321',
-  role: 'Morador',
-};
-
-/* -------------------------------------------------------------------------- */
 /*  Helpers de formatação e máscara                                           */
 /* -------------------------------------------------------------------------- */
 const onlyDigits = (v = '') => v.replace(/\D/g, '');
@@ -65,10 +54,10 @@ const focusRing =
 
 const inputBase =
   'h-11 w-full rounded-lg border bg-brand-900 px-3.5 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:outline-none focus:ring-1';
-const inputOk = 'border-white/15 focus:border-accent focus:ring-accent';
+const inputOk = 'border-white/15 focus:border-accent focus:ring-accent/40';
 const inputErr = 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500';
 
-const btnPrimary = `inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-card transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
+const btnPrimary = `inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-ink shadow-card transition-colors duration-200 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
 const btnSecondary = `inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/15 px-4 text-sm font-medium text-slate-200 transition-colors duration-200 hover:border-white/25 hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
 
 /* -------------------------------------------------------------------------- */
@@ -79,7 +68,7 @@ function Card({ title, description, action, children }) {
     <section className="rounded-xl border border-white/[0.08] bg-brand-800 shadow-card">
       <header className="flex flex-col gap-4 border-b border-white/[0.08] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-100">{title}</h2>
+          <h2 className="text-base font-bold text-white">{title}</h2>
           {description && <p className="mt-1 text-sm text-slate-400">{description}</p>}
         </div>
         {action}
@@ -210,7 +199,9 @@ function Spinner() {
 /*   - user:   { name, email, cpf, phone, role }                              */
 /*   - onSave: (dados) => Promise|void — recebe { name, phone } já validados  */
 /* -------------------------------------------------------------------------- */
-export default function Profile({ user = DEFAULT_USER, onSave }) {
+export default function Profile({ user: userProp, onSave }) {
+  // Sem dados fictícios: o usuário vem sempre do back-end (via props)
+  const user = userProp ?? { name: '', email: '', cpf: '', phone: '', role: '' };
   /* ---------------------------- Dados pessoais ---------------------------- */
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user.name);
@@ -235,7 +226,7 @@ export default function Profile({ user = DEFAULT_USER, onSave }) {
 
   const phoneDigits = onlyDigits(phone);
   const nameValid = name.trim().length >= 3;
-  const phoneValid = phoneDigits.length === 10 || phoneDigits.length === 11;
+  const phoneValid = phoneDigits.length >= 8 && phoneDigits.length <= 11;
   const dirty =
     name.trim() !== user.name || phoneDigits !== onlyDigits(user.phone);
   const canSave = nameValid && phoneValid && dirty && !saving;
@@ -338,7 +329,7 @@ export default function Profile({ user = DEFAULT_USER, onSave }) {
     <div className="mx-auto w-full max-w-3xl space-y-6">
       {/* Cabeçalho da página */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Dados do perfil</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Dados do perfil</h1>
         <p className="mt-1.5 text-sm text-slate-400">
           Consulte e atualize as informações da sua conta.
         </p>
@@ -423,7 +414,7 @@ export default function Profile({ user = DEFAULT_USER, onSave }) {
                   placeholder="(11) 98765-4321"
                   className={`${inputBase} ${phoneValid ? inputOk : inputErr}`}
                 />
-                <FieldError>{!phoneValid && 'Informe um telefone com DDD válido.'}</FieldError>
+                <FieldError>{!phoneValid && 'Informe um telefone de 8 a 11 dígitos.'}</FieldError>
               </div>
 
               <LockedField

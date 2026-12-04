@@ -44,7 +44,7 @@ export default function QrFullscreenModal({ qr, now, onClose, onToast }) {
       </button>
 
       <p className="text-xs font-medium uppercase tracking-wider text-emerald-400">Apresente este código na portaria</p>
-      <h2 className="mt-2 text-center text-lg font-semibold text-slate-100">{qr.ambiente}</h2>
+      <h2 className="mt-2 text-center text-lg font-bold text-white">Acesso à portaria</h2>
       <p className="mt-0.5 text-center text-sm text-slate-400">{qr.local}</p>
 
       <div ref={wrapRef} className="mt-6 rounded-2xl bg-white p-5">

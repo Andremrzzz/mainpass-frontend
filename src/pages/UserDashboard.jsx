@@ -143,7 +143,7 @@ export default function UserDashboard({ userName: initialName }) {
               <div className="rounded-xl border border-white/[0.08] bg-brand-800">
                 <EmptyState icon="fa-ticket" title="Você ainda não criou convites" text="Crie um convite para um visitante. A portaria aprova e o QR Code é liberado." />
                 <div className="pb-8 text-center">
-                  <button type="button" onClick={() => setCreating(true)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover">
+                  <button type="button" onClick={() => setCreating(true)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-ink hover:bg-slate-200">
                     <i className="fas fa-plus text-xs"></i>Novo convite
                   </button>
                 </div>

@@ -13,7 +13,7 @@ export default function ConvitesEnviados({ passes, onNew, onSelect }) {
     <section className="mt-8 rounded-xl border border-white/[0.08] bg-brand-800 shadow-card" aria-labelledby="convites-enviados-titulo">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-6 py-5">
         <div>
-          <h2 id="convites-enviados-titulo" className="text-base font-semibold text-slate-100">Convites enviados</h2>
+          <h2 id="convites-enviados-titulo" className="text-base font-bold text-white">Convites enviados</h2>
           <p className="mt-0.5 text-sm text-slate-500">O QR Code é liberado depois que a portaria aprovar.</p>
         </div>
         <button type="button" onClick={onNew} className={btnPrimary} data-testid="novo-convite-convidados">

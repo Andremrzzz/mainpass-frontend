@@ -335,7 +335,7 @@ export default function AccessHistory({ records = MOCK_RECORDS, pageSize = 10 })
       {/* Cabeçalho */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-white">
             Histórico de acessos
           </h1>
           <p className="mt-1.5 text-sm text-slate-400">
@@ -427,7 +427,7 @@ export default function AccessHistory({ records = MOCK_RECORDS, pageSize = 10 })
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por local, tipo ou leitor"
               aria-label="Buscar no histórico"
-              className="h-10 w-full rounded-lg border border-white/15 bg-brand-800 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className="h-10 w-full rounded-lg border border-white/15 bg-brand-800 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
             />
           </div>
 
@@ -436,7 +436,7 @@ export default function AccessHistory({ records = MOCK_RECORDS, pageSize = 10 })
               value={period}
               onChange={(e) => setPeriod(Number(e.target.value))}
               aria-label="Período"
-              className="h-10 w-full appearance-none rounded-lg border border-white/15 bg-brand-800 pl-3 pr-9 text-sm text-slate-100 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className="h-10 w-full appearance-none rounded-lg border border-white/15 bg-brand-800 pl-3 pr-9 text-sm text-slate-100 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
             >
               {PERIODS.map((p) => (
                 <option key={p.value} value={p.value} className="bg-brand-800">
@@ -603,7 +603,7 @@ export default function AccessHistory({ records = MOCK_RECORDS, pageSize = 10 })
               <button
                 type="button"
                 onClick={clearFilters}
-                className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-indigo-300 ${focusRing}`}
+                className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-sky-300 ${focusRing}`}
               >
                 Limpar filtros
               </button>

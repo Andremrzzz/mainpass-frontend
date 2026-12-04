@@ -109,7 +109,6 @@ export default function RequestsTab({ onToast, requests }) {
                 const rejecting = rejectingId === r.id;
                 const details = [
                   ['Morador', `${r.host}${r.unit && r.unit !== '—' ? ` · ${r.unit}` : ''}`],
-                  ['Ambiente', r.ambiente || '—'],
                   ['Início', fmtDateTime(r.validFrom)],
                   ['Expira em', `${fmtDateTime(r.validUntil)} (${fmtRemaining(r.validUntil - now)})`],
                   ['Usos', `${r.usosMax}`],

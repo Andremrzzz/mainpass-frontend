@@ -4,7 +4,7 @@ import { request } from './api';
 /*  Painel do MORADOR (API REST). O morador é sempre o dono do token.         */
 /*    GET  /api/morador/solicitacoes[?status=]   fila de pedidos dos convidados */
 /*    GET  /api/morador/solicitacoes/contagem    { pendentes }  (badge)         */
-/*    POST /api/morador/solicitacoes/{id}/aprovar  { ambienteId?, dataInicio?,  */
+/*    POST /api/morador/solicitacoes/{id}/aprovar  { dataInicio?,  */
 /*         dataFim?, usosMax?, usosAdicionais? }   (edita antes de aprovar)     */
 /*    POST /api/morador/solicitacoes/{id}/recusar  { motivo? }                  */
 /*    POST /api/morador/convites   emissão direta para convidado oficial        */
@@ -23,8 +23,6 @@ const toRequest = (s) => ({
   status: String(s.status).toLowerCase(), // pendente | aprovada | recusada
   guest: { id: s.convidadoId, name: s.convidadoNome ?? '', email: s.convidadoEmail ?? '', phone: s.convidadoTelefone ?? '' },
   conviteId: s.conviteId ?? null,
-  ambienteId: s.ambienteId ?? null,
-  ambiente: s.ambienteNome ?? '',
   from: toMs(s.dataInicio),
   until: toMs(s.dataFim),
   motivo: s.motivo ?? '',
@@ -44,9 +42,8 @@ export async function countSolicitacoesPendentes() {
   return Number(data?.pendentes ?? 0);
 }
 
-export async function aprovarSolicitacao(id, { ambienteId, validFrom, validUntil, usosMax, usosAdicionais } = {}) {
+export async function aprovarSolicitacao(id, { validFrom, validUntil, usosMax, usosAdicionais } = {}) {
   const body = {};
-  if (ambienteId) body.ambienteId = Number(ambienteId);
   if (validFrom) body.dataInicio = iso(validFrom);
   if (validUntil) body.dataFim = iso(validUntil);
   if (usosMax) body.usosMax = Number(usosMax);
@@ -62,12 +59,11 @@ export async function recusarSolicitacao(id, motivo) {
 }
 
 /** guestId = convidadoId do convidado OFICIAL. O convite nasce pendente da portaria. */
-export async function emitirConvite({ guestId, ambienteId, validFrom, validUntil, usosMax, observacao }) {
+export async function emitirConvite({ guestId, validFrom, validUntil, usosMax, observacao }) {
   const c = await request('/api/morador/convites', {
     method: 'POST',
     body: {
       convidadoId: Number(guestId),
-      ambienteId: Number(ambienteId),
       dataInicio: iso(validFrom),
       dataFim: iso(validUntil),
       usosMax: usosMax ? Number(usosMax) : undefined,
@@ -84,7 +80,6 @@ export async function listHistorico() {
     at: toMs(r.dataHora),
     person: r.pessoa ?? '—',
     own: Boolean(r.propria),
-    place: r.ambiente ?? '—',
     allowed: r.resultado === 'AUTORIZADO',
     reason: r.motivo ?? '',
   }));

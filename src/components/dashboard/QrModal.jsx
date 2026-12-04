@@ -178,7 +178,7 @@ export default function QrModal({ pass, now, onClose, onToast }) {
               type="button"
               onClick={handleDownload}
               disabled={!isActive}
-              className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-sm font-medium text-white shadow-card transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}
+              className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-white text-sm font-bold text-ink shadow-card transition-colors duration-200 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}
             >
               <i className="fas fa-download text-xs"></i>
               Baixar / Salvar QR Code

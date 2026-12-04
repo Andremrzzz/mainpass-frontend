@@ -25,7 +25,6 @@ const ms = (iso) => (iso ? new Date(iso).getTime() : null);
 const toQr = (c) => ({
   id: String(c.conviteId),
   token: c.token ?? '',
-  ambiente: c.ambienteNome || 'Todos os ambientes', // convite sem ambiente vale em qualquer um
   local: '',
   validFrom: ms(c.dataInicio),
   validUntil: ms(c.dataFim),
@@ -41,7 +40,6 @@ const toEntrada = (e) => {
   return {
     id: String(e.id),
     timestamp: ms(e.dataHora),
-    ambiente: e.ambienteNome || 'Portaria',
     status: ok ? 'autorizada' : expirada ? 'expirada' : 'negada',
     motivo: ok ? '' : String(e.motivoRecusa || '').replace(/_/g, ' ').toLowerCase(),
     codigo: '',

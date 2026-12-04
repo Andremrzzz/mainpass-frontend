@@ -364,7 +364,7 @@ export default function QrScannerPanel({ onValidated, scanRequest = 0 }) {
 
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-100">Leitor de QR Code</h2>
+          <h2 className="text-base font-bold text-white">Leitor de QR Code</h2>
           <p className="mt-0.5 flex items-center gap-2 text-xs text-slate-500" data-testid="scanner-status">
             <span className={`h-1.5 w-1.5 rounded-full ${scanning ? 'bg-emerald-400' : phase === 'starting' ? 'bg-amber-400' : 'bg-slate-500'}`}></span>
             {scanning ? 'Câmera ativa — aponte o QR Code' : phase === 'starting' ? 'Iniciando câmera...' : phase === 'paused' ? 'Câmera pausada' : 'Câmera indisponível'}

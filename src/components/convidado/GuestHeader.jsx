@@ -59,7 +59,7 @@ export default function GuestHeader({ perfil, userName, hasActiveQr, activeTab, 
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Convidado</p>
-              <h1 className="truncate text-lg font-semibold leading-tight text-slate-100" data-testid="guest-name">
+              <h1 className="truncate text-lg font-bold leading-tight text-white" data-testid="guest-name">
                 {name}
               </h1>
               {host ? (
@@ -104,7 +104,7 @@ export default function GuestHeader({ perfil, userName, hasActiveQr, activeTab, 
                 {t.label}
                 {t.key === 'chat' && unread > 0 && (
                   <span
-                    className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white"
+                    className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-accent-deep px-1.5 text-[11px] font-semibold text-white"
                     aria-label={`${unread} mensagens não lidas`}
                     data-testid="chat-unread"
                   >

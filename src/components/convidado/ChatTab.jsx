@@ -88,14 +88,14 @@ export default function ChatTab({ chat, host, now }) {
                 <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm sm:max-w-[70%] ${
-                      mine ? 'rounded-br-md bg-accent text-white' : 'rounded-bl-md border border-white/[0.08] bg-brand-700 text-slate-200'
+                      mine ? 'rounded-br-md bg-accent-deep text-white' : 'rounded-bl-md border border-white/[0.08] bg-brand-700 text-slate-200'
                     }`}
                     data-from={m.from}
                   >
                     <p className="whitespace-pre-wrap break-words">{m.text}</p>
-                    <p className={`mt-1 flex items-center justify-end gap-1.5 text-[11px] ${mine ? 'text-indigo-200' : 'text-slate-500'}`}>
+                    <p className={`mt-1 flex items-center justify-end gap-1.5 text-[11px] ${mine ? 'text-sky-100' : 'text-slate-500'}`}>
                       {fmtTime(m.ts)}
-                      {mine && <i className={`fas ${st.icon} text-[10px] ${m.status === 'read' ? 'text-sky-200' : 'text-indigo-200/70'}`} title={st.label} aria-label={st.label}></i>}
+                      {mine && <i className={`fas ${st.icon} text-[10px] ${m.status === 'read' ? 'text-sky-200' : 'text-sky-100/70'}`} title={st.label} aria-label={st.label}></i>}
                     </p>
                   </div>
                 </div>
@@ -136,13 +136,13 @@ export default function ChatTab({ chat, host, now }) {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Escreva uma mensagem..."
-            className="max-h-28 min-h-[2.75rem] flex-1 resize-none rounded-lg border border-white/15 bg-brand-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            className="max-h-28 min-h-[2.75rem] flex-1 resize-none rounded-lg border border-white/15 bg-brand-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/25 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
           />
           <button
             type="submit"
             disabled={!text.trim() || sending}
             aria-label="Enviar mensagem"
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-white shadow-card transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-ink shadow-card transition-colors duration-200 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
           >
             <i className="fas fa-paper-plane text-sm"></i>
           </button>

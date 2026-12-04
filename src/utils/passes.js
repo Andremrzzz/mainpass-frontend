@@ -29,7 +29,7 @@ export const getQrValue = (pass) =>
 // Convite (conviteService) -> passe exibido no dashboard do morador
 export const toPass = (c, fallbackHost = '') => ({
   id: String(c.id),
-  unit: c.ambiente || 'Ambiente',
+  unit: 'Portaria principal',
   host: c.host || fallbackHost,
   approved: c.decision === 'aprovado',
   decision: c.decision,

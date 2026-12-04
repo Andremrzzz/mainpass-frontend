@@ -131,7 +131,7 @@ export default function OverviewTab({ scanRequest = 0 }) {
         <div className="flex flex-col gap-4 border-b border-white/[0.08] px-5 py-5 sm:px-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-100">Registro de acessos</h2>
+              <h2 className="text-base font-bold text-white">Registro de acessos</h2>
               <p className={`mt-1 text-xs ${refreshError ? 'text-rose-400' : 'text-slate-500'}`}>
                 {refreshError
                   ? 'Falha ao atualizar. Exibindo os últimos dados carregados.'
@@ -212,7 +212,7 @@ export default function OverviewTab({ scanRequest = 0 }) {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-indigo-300 ${FOCUS_RING}`}
+                  className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-sky-300 ${FOCUS_RING}`}
                 >
                   Limpar filtros
                 </button>

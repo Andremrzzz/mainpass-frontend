@@ -61,7 +61,7 @@ export default function SolicitacoesAcesso({ onNotify, onChanged }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Solicitações de acesso</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Solicitações de acesso</h1>
         <p className="mt-1.5 text-sm text-slate-400">Pedidos dos seus convidados. Ao aprovar, a portaria faz a liberação final.</p>
       </div>
 

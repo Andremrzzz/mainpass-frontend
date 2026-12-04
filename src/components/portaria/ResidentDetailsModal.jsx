@@ -59,7 +59,7 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, onUpda
           <button
             type="button"
             onClick={() => setShowCpf((v) => !v)}
-            className="rounded text-xs font-medium text-accent-muted hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+            className="rounded text-xs font-medium text-accent-muted hover:text-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
           >
             {showCpf ? 'Ocultar' : 'Mostrar'}
           </button>
@@ -151,7 +151,6 @@ export default function ResidentDetailsModal({ resident, onClose, onEdit, onUpda
                     <p className="truncate text-sm text-slate-100">{g.nome}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       <span className="font-mono">{maskCpf(g.cpf)}</span> · válido até {fmtDateTime(g.validade)}
-                      {g.ambiente ? ` · ${g.ambiente}` : ''}
                       {g.usosMax ? ` · ${g.usos}/${g.usosMax} uso${g.usosMax === 1 ? '' : 's'}` : ''}
                     </p>
                   </div>

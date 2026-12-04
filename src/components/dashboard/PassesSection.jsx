@@ -53,7 +53,7 @@ export default function PassesSection({ passes, now, onSelectPass, onRequestAcce
       {/* Título + ação primária */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Meus acessos</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Meus acessos</h1>
           <p className="mt-1.5 text-sm text-slate-400">
             Crie convites para seus visitantes. O QR Code é liberado depois que a portaria aprovar.
           </p>
@@ -61,7 +61,7 @@ export default function PassesSection({ passes, now, onSelectPass, onRequestAcce
         <button
           type="button"
           onClick={onRequestAccess}
-          className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-card transition-colors duration-200 hover:bg-accent-hover ${FOCUS_RING}`}
+          className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-ink shadow-card transition-colors duration-200 hover:bg-slate-200 ${FOCUS_RING}`}
         >
           <i className="fas fa-plus text-xs"></i>
           Novo convite
@@ -72,7 +72,7 @@ export default function PassesSection({ passes, now, onSelectPass, onRequestAcce
       {showHelp && (
         <section className="mt-8 rounded-xl border border-white/[0.08] bg-brand-800 p-6 shadow-card">
           <div className="flex items-start justify-between gap-4">
-            <h2 className="text-sm font-semibold text-slate-100">Como utilizar seu acesso</h2>
+            <h2 className="text-sm font-bold text-white">Como utilizar seu acesso</h2>
             <button
               type="button"
               onClick={() => setShowHelp(false)}
@@ -138,7 +138,7 @@ export default function PassesSection({ passes, now, onSelectPass, onRequestAcce
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por unidade ou convidado"
             aria-label="Buscar passes"
-            className="h-10 w-full rounded-lg border border-white/10 bg-brand-800 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/20 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            className="h-10 w-full rounded-lg border border-white/10 bg-brand-800 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-colors duration-200 hover:border-white/20 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40"
           />
         </div>
       </div>
@@ -161,7 +161,7 @@ export default function PassesSection({ passes, now, onSelectPass, onRequestAcce
             <button
               type="button"
               onClick={clearFilters}
-              className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-indigo-300 ${FOCUS_RING}`}
+              className={`mt-5 rounded text-sm font-medium text-accent-muted transition-colors duration-200 hover:text-sky-300 ${FOCUS_RING}`}
             >
               Limpar filtros
             </button>

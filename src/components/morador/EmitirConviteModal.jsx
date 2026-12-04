@@ -27,7 +27,7 @@ const validate = (v) => {
 };
 
 /**
- * Emissão direta de convite/passe para um CONVIDADO OFICIAL (janela de validade + ambiente permitido).
+ * Emissão direta de convite/passe para um CONVIDADO OFICIAL (janela de validade).
  * O convite segue para a portaria: o QR Code só é liberado depois que ela aprovar.
  *
  * Props: guests (convidados oficiais), initialGuestId?, onClose, onCreated(convite)

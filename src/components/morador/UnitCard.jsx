@@ -11,7 +11,7 @@ export default function UnitCard({ me }) {
             <i className="fas fa-building"></i>
           </span>
           <div>
-            <h2 id="unit-card-title" className="text-base font-semibold text-slate-100">Minha unidade</h2>
+            <h2 id="unit-card-title" className="text-base font-bold text-white">Minha unidade</h2>
             <p className="text-sm text-slate-500">{hasUnit ? 'Vinculada ao seu cadastro de morador.' : 'Unidade ainda não informada pela portaria.'}</p>
           </div>
         </div>

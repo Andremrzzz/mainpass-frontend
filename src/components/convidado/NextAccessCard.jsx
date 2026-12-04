@@ -36,7 +36,7 @@ export default function NextAccessCard({ active, upcoming, now, onOpenQr, onArri
               </span>
               Acesso liberado agora
             </p>
-            <h2 className="mt-2 text-xl font-semibold text-slate-100">{active.ambiente}</h2>
+            <h2 className="mt-2 text-xl font-bold text-white">Portaria principal</h2>
             <p className="mt-1 text-sm text-slate-400">
               {active.local} · {fmtRemaining(active.validUntil - now)} · até {fmtShort(active.validUntil)}
             </p>
@@ -89,14 +89,14 @@ export default function NextAccessCard({ active, upcoming, now, onOpenQr, onArri
           <div>
             {upcoming ? (
               <>
-                <h2 className="text-base font-semibold text-slate-100">Seu próximo acesso ainda não começou</h2>
+                <h2 className="text-base font-bold text-white">Seu próximo acesso ainda não começou</h2>
                 <p className="mt-1 text-sm text-slate-400">
-                  {upcoming.ambiente} · libera em {fmtShort(upcoming.validFrom)} e vale até {fmtShort(upcoming.validUntil)}.
+                  Libera em {fmtShort(upcoming.validFrom)} e vale até {fmtShort(upcoming.validUntil)}.
                 </p>
               </>
             ) : (
               <>
-                <h2 className="text-base font-semibold text-slate-100">Nenhum QR Code válido no momento</h2>
+                <h2 className="text-base font-bold text-white">Nenhum QR Code válido no momento</h2>
                 <p className="mt-1 text-sm text-slate-400">Peça ao morador para liberar ou renovar seu acesso.</p>
               </>
             )}

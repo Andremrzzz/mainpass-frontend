@@ -45,7 +45,7 @@ export default function Modal({ title, subtitle, onClose, children, footer, size
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.08] px-6 py-5">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold leading-snug text-slate-100">{title}</h2>
+            <h2 className="text-lg font-bold leading-snug text-white">{title}</h2>
             {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
           </div>
           <button
